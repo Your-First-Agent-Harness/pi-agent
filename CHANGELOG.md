@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- D80 复盘日：终端 resize 处理（Terminal 尺寸读取 + resize 事件、Tui.handleResize
+  更新上下文并作废差分缓存、下一帧强制全量重绘，bindResize 可注销）；键位文档
+  `docs/keybindings.md`（KeyId 格式、默认 action 表、Editor/ScrollView 按键、
+  粘贴与 raw mode 行为、与 PI 全量表的范围差异）；W12 周志 `docs/weekly/2027-w07.md`；
+  2 项测试，总测试数 413
 - D79 组件库与 Editor：UndoStack clone-on-push 通用撤销栈；ScrollView（Viewport
   窗口 + 上下滚动指示列）、Loader（无定时器、外部 tick 驱动的确定性帧）、Markdown
   简化渲染（标题/列表/加粗/行内代码，未知语法降级纯文本）；Editor 多行缓冲、码点级

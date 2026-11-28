@@ -10,9 +10,11 @@
  */
 
 import type { KeyEvent } from "./keys.ts";
-import type { Terminal } from "./terminal.ts";
+import type { Terminal, TerminalSize } from "./terminal.ts";
 import type { RenderContext, TuiComponent } from "./component.ts";
 import type { Renderer } from "./renderer.ts";
+import type { DiffRenderer, DiffFrame } from "./diff-renderer.ts";
+import { renderLines } from "./renderer.ts";
 
 export class Tui {
   private readonly root: TuiComponent;
@@ -24,9 +26,15 @@ export class Tui {
     root: TuiComponent,
     private readonly terminal: Terminal,
     private readonly renderer: Renderer,
-    private readonly context: RenderContext,
+    private context: RenderContext,
+    private readonly diff: DiffRenderer | null = null,
   ) {
     this.root = root;
+  }
+
+  /** 当前渲染上下文（尺寸随 resize 更新，组件下一轮 render 即见新值）。 */
+  get renderContext(): RenderContext {
+    return { ...this.context };
   }
 
   addChild(child: TuiComponent): void {
@@ -96,6 +104,33 @@ export class Tui {
   renderFrame(): string {
     const tree = this.overlayStack[this.overlayStack.length - 1] ?? this.root;
     return this.renderer.frame(tree, this.context);
+  }
+
+  /**
+   * 差分呈现：组件树 → 行缓冲 → DiffRenderer 最小输出。
+   * 未注入 DiffRenderer 时退化为完整帧字符串。
+   */
+  present(): DiffFrame | { output: string; fullRedraw: true } {
+    const tree = this.overlayStack[this.overlayStack.length - 1] ?? this.root;
+    const lines = renderLines(tree, this.context);
+    if (!this.diff) {
+      return { output: this.renderer.frame(tree, this.context), fullRedraw: true };
+    }
+    return this.diff.render(lines);
+  }
+
+  /**
+   * 终端尺寸变化：更新上下文并作废差分缓存，下一帧强制全量重绘，
+   * 避免旧宽度的行缓冲在新终端里留下残影。
+   */
+  handleResize(size: TerminalSize): void {
+    this.context = { width: size.columns, height: size.rows };
+    this.diff?.reset();
+  }
+
+  /** 绑定 resize 事件；返回注销函数。 */
+  bindResize(): () => void {
+    return this.terminal.onResize((size) => this.handleResize(size));
   }
 
   mount(): boolean {

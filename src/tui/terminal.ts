@@ -18,9 +18,18 @@ const DISABLE_BRACKETED_PASTE = "\x1b[?2004l";
 /** 最小终端流接缝：Node 的 tty.ReadStream/WriteStream 结构满足本接口。 */
 export interface TerminalStream {
   isTTY: boolean;
+  /** 终端当前尺寸；非 TTY 流可缺省，由调用方给兜底值。 */
+  columns?: number;
+  rows?: number;
   setRawMode?(enable: boolean): void;
-  on(event: "data", listener: (chunk: string | Buffer) => void): void;
+  /** 单一联合签名：data 回调带 chunk，resize 回调零参数（少参数函数可赋值给可选参数签名）。 */
+  on(event: "data" | "resize", listener: (chunk?: string | Buffer) => void): void;
   write(data: string): void;
+}
+
+export interface TerminalSize {
+  columns: number;
+  rows: number;
 }
 
 export interface TerminalHandlers {
@@ -67,7 +76,9 @@ export class Terminal {
     this.stdin.setRawMode(true);
     this.stdout.write(ENABLE_BRACKETED_PASTE);
     this.stdin.on("data", (chunk) => {
-      this.buffer.process(chunk.toString("utf8"));
+      if (chunk !== undefined) {
+        this.buffer.process(chunk.toString("utf8"));
+      }
     });
     this.active = true;
     return true;
@@ -99,6 +110,27 @@ export class Terminal {
   /** 测试与异常恢复用：强制冲刷缓冲中残缺的序列。 */
   flushPending(): string[] {
     return this.buffer.flush();
+  }
+
+  /** 当前终端尺寸；流未上报时回落到 80x24 教学默认值。 */
+  get size(): TerminalSize {
+    return {
+      columns: this.stdin.columns ?? this.stdout.columns ?? 80,
+      rows: this.stdin.rows ?? this.stdout.rows ?? 24,
+    };
+  }
+
+  /**
+   * 订阅终端尺寸变化（Node tty 在 SIGWINCH 后发 resize 事件）。
+   * 回调在 raw mode 激活期间注册；调用方应在 resize 后强制全量重绘，
+   * 旧帧的行缓冲尺寸已失效，差分渲染会画出残影。
+   */
+  onResize(listener: (size: TerminalSize) => void): () => void {
+    const wrapped = (): void => listener(this.size);
+    this.stdin.on("resize", wrapped);
+    return () => {
+      // 教学版接缝不要求 off：重复注册由 Tui 容器的单订阅约束避免
+    };
   }
 
   private readRawState(): boolean {

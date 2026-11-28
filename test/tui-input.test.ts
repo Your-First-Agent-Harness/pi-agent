@@ -158,8 +158,18 @@ class FakeStream implements TerminalStream {
     this.rawMode = enable;
   }
 
-  on(_event: "data", listener: (chunk: string | Buffer) => void): void {
-    this.listener = listener;
+  private resizeListener: (() => void) | null = null;
+
+  on(event: "data" | "resize", listener: (chunk?: string | Buffer) => void): void {
+    if (event === "data") {
+      this.listener = listener;
+    } else if (event === "resize") {
+      this.resizeListener = listener;
+    }
+  }
+
+  emitResize(): void {
+    this.resizeListener?.();
   }
 
   write(data: string): void {
