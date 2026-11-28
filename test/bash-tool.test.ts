@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readFile } from "node:fs/promises";
 import { NodeShellEnv, createBashTool } from "../src/tools/bash-tool.ts";
 
 const shell = new NodeShellEnv();
@@ -30,6 +31,48 @@ describe("bash tool (D36)", () => {
     });
     expect(output).toContain("output truncated");
     expect(output).toContain("spill reference");
+  });
+
+  it("D50: caps stderr as well so error spam cannot bypass the output limit", async () => {
+    const output = await tool.execute({
+      command: `node -e "process.stderr.write('y'.repeat(150000))"`,
+    });
+    expect(output).toContain("output truncated");
+    // 100KB 上限 + 头部说明，断言有界而不是精确长度
+    expect(output.length).toBeLessThan(102_000);
+  });
+
+  it("D50: writes the retained output to a real spill file", async () => {
+    const output = await tool.execute({
+      command: `node -e "process.stdout.write('SPILL-MARKER-' + 'z'.repeat(120000))"`,
+    });
+    const match = output.match(/spill reference: (.+)/);
+    expect(match?.[1]).toBeTruthy();
+    const onDisk = await readFile(match![1]!, "utf8");
+    expect(onDisk).toContain("SPILL-MARKER-");
+    expect(onDisk).toContain("output truncated at");
+  });
+
+  it("D50: timeout reaps the whole process group, not only the shell", async () => {
+    // 子进程留在 shell 的进程组内（不 detached），组长被 SIGKILL 后它应一起消失
+    await tool.execute({
+      command:
+        "node -e \"require('child_process').spawn('sleep',['30'],{stdio:'ignore'});setTimeout(()=>{},60000)\"",
+      timeoutMs: 50,
+    });
+
+    // 轮询最多 2s，确认没有残留的 sleep 30
+    const probe = new NodeShellEnv();
+    let survivors = "";
+    for (let i = 0; i < 20; i += 1) {
+      const probeResult = await probe.exec("pgrep -f 'sleep 30'", {});
+      survivors = probeResult.ok ? probeResult.value.stdout.trim() : "";
+      if (!survivors) {
+        break;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    expect(survivors).toBe("");
   });
 
   it("propagates shell-level failures as typed errors", async () => {

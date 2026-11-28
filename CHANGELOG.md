@@ -41,6 +41,9 @@
 - D49 G2 联验脚本（`npm run accept:g2`）：临时会话目录内串起四工具 + Registry +
   PhaseMachine + HarnessState + JSONL save point + 输入队列 + 钩子，18 项断言全过；
   leaf 恢复项诚实标注待 D55-D59 补验
+- D50 缺陷修复日（每项配回归测试）：① stderr 补上 100KB 输出上限，错误流不再能
+  绕过截断；② spill 引用改为真实落盘文件（保留内容 + 截断说明头）；③ 超时改
+  detached 进程组 `process.kill(-pid)` SIGKILL，孙进程不再残留；总测试数 246
 - 周志 W5/W6、反馈归档机制（D26）、多工具协作 demo（D32）
 - 测试：167 项（D25）→ 205 项（D38），32 个测试文件，全绿，运行时依赖保持 0
 
