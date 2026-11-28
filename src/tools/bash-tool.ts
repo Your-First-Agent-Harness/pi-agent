@@ -7,6 +7,7 @@
  */
 
 import { spawn } from "node:child_process";
+import { writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { AgentTool } from "../agent/types.ts";
@@ -44,10 +45,12 @@ export class NodeShellEnv implements ShellEnv {
     const maxOutputBytes = options.maxOutputBytes ?? DEFAULT_MAX_OUTPUT;
 
     return new Promise((resolve) => {
+      // detached：子进程成为新进程组组长，超时可以整组 SIGKILL，孙进程不残留
       const child = spawn(command, {
         shell: true,
         cwd: options.cwd,
         signal: options.signal,
+        detached: true,
       });
       let stdout = "";
       let stderr = "";
@@ -55,20 +58,49 @@ export class NodeShellEnv implements ShellEnv {
       let timedOut = false;
       let settled = false;
 
+      const killProcessGroup = (): void => {
+        if (child.pid === undefined) {
+          child.kill("SIGKILL");
+          return;
+        }
+        try {
+          // 负 pid = 进程组；同组内未脱离的孙进程一起被回收
+          process.kill(-child.pid, "SIGKILL");
+        } catch (error) {
+          // ESRCH：组已退出；兜底直接杀 shell
+          if ((error as NodeJS.ErrnoException).code !== "ESRCH") {
+            child.kill("SIGKILL");
+          }
+        }
+      };
+
       const timer = setTimeout(() => {
         timedOut = true;
-        child.kill("SIGKILL");
+        killProcessGroup();
       }, timeoutMs);
 
+      const appendBounded = (current: string, chunk: Buffer): { text: string; hitLimit: boolean } => {
+        const next = current + chunk.toString("utf8");
+        if (next.length <= maxOutputBytes) {
+          return { text: next, hitLimit: false };
+        }
+        return { text: next.slice(0, maxOutputBytes), hitLimit: true };
+      };
+
       child.stdout?.on("data", (chunk: Buffer) => {
-        stdout += chunk.toString("utf8");
-        if (stdout.length > maxOutputBytes) {
+        const update = appendBounded(stdout, chunk);
+        stdout = update.text;
+        if (update.hitLimit) {
           truncated = true;
-          stdout = stdout.slice(0, maxOutputBytes);
         }
       });
+      // D50 修复：stderr 同样有界，否则一条狂喷错误的命令能绕过输出上限
       child.stderr?.on("data", (chunk: Buffer) => {
-        stderr += chunk.toString("utf8");
+        const update = appendBounded(stderr, chunk);
+        stderr = update.text;
+        if (update.hitLimit) {
+          truncated = true;
+        }
       });
 
       child.on("error", (error) => {
@@ -93,10 +125,26 @@ export class NodeShellEnv implements ShellEnv {
           timedOut,
           truncated,
         };
-        if (truncated) {
-          result.spillPath = join(tmpdir(), `pi-agent-spill-${process.pid}-${Date.now()}.log`);
+        if (!truncated) {
+          resolve(ok(result));
+          return;
         }
-        resolve(ok(result));
+        // D50 修复：spill 引用必须指向真实文件，写入截断后保留的内容
+        const spillPath = join(tmpdir(), `pi-agent-spill-${process.pid}-${Date.now()}.log`);
+        const header = `# pi-agent spill: output truncated at ${maxOutputBytes} bytes per stream\n`;
+        void writeFile(
+          spillPath,
+          `${header}--- stdout ---\n${stdout}\n--- stderr ---\n${stderr}`,
+          "utf8",
+        ).then(
+          () => {
+            result.spillPath = spillPath;
+            resolve(ok(result));
+          },
+          (error: unknown) => {
+            resolve(err(fsError("io_error", `failed to write spill file: ${String(error)}`)));
+          },
+        );
       });
     });
   }

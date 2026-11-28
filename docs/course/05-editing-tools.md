@@ -66,10 +66,11 @@ ESLint 要求显式 `void` 表达这个意图——D35 的 lint 事故就出在�
 bash 工具自声明 `executionMode: "sequential"`，D23 的规则是批内任一工具声明
 顺序执行，整批降级——命令之间的副作用顺序不该交给调度器赌。
 
-**诚实的简化**：教学版直接 `child.kill("SIGKILL")` 杀 shell 子进程，
-spill 只返回引用路径没有真正落盘。PI 生产版用 `detached` + 进程组 kill
-（`process.kill(-pid)`）保证孙进程一起死，spill 写真实临时文件。
-这两处是课后作业，也是「教学实现 vs 生产加固」的明确差距。
+**D50 已关闭的简化**：早期教学版直接 `child.kill("SIGKILL")` 只杀 shell、
+spill 只返回引用路径不落盘。D50 缺陷修复日已补齐：spawn 改 `detached: true`，
+超时走 `process.kill(-pid)` 整组回收（含未脱离进程组的孙进程），
+spill 写入真实临时文件（保留截断内容 + 截断说明头），stderr 同样受 100KB 上限约束。
+对应回归测试见 `test/bash-tool.test.ts` 的三个 D50 用例。
 
 ## 5. 现场演示：一次编辑冲突（7 分钟）
 
@@ -98,8 +99,7 @@ spill 只返回引用路径没有真正落盘。PI 生产版用 `detached` + 进
 
 1. 给 `FileMutationQueue` 写一条测试：同路径三个变更、中间一个 reject，
    断言第三个仍执行且 outcomes 台账顺序正确。
-2. 把 bash 超时升级为进程组清理：spawn 加 `detached: true`，超时改
-   `process.kill(-child.pid!, "SIGKILL")`，用一条 `sleep 30 &` 后台命令
-   验证孙进程随之退出。
+2. ~~把 bash 超时升级为进程组清理~~（D50 已实现，作业改为阅读
+   `test/bash-tool.test.ts` 的进程组用例，解释为什么孙进程不能自己 `detached`）。
 3. 用 `findUniqueMatch` 的多匹配错误文本，设计一次模型自我修复的 faux 脚本
    （参考 `scripts/d039-defect-replay.ts` 的结构）。
