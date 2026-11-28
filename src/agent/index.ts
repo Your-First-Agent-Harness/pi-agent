@@ -5,3 +5,4 @@ export * from "./tool-schema.ts";
 export * from "./tool-execution.ts";
 export * from "./cancellation.ts";
 export * from "./agent-loop.ts";
+export * from "./agent.ts";
