@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- D68 公开课 #9 `docs/course/09-storage-choices.md`：文件/SQLite/PG 三档边界
+  与 D66 实测数据、SessionRepository 契约的可替换性、v1→v3 迁移注册表四条硬规则、
+  usage 成本账如何联动截断（D65）与压缩（D69）两道预算防线；含答疑预案与三道作业
 - D67 Demo 日（`npm run demo:d067`，19 项断言）：第一幕 JSONL/SQLite 同负载
   200 条消息重开后条目数、leaf、transcript 逐条一致；第二幕真实子进程打印
   10 万行（每千行含中文标记），展示文本压在 50KB 预算内且头尾保留、省略标记
