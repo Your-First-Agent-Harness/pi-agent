@@ -13,7 +13,11 @@ import { searchEntries, type SearchHit, type SearchOptions } from "./search.ts";
 export abstract class BaseSessionRepository implements SessionRepository {
   protected entries: SessionTreeEntry[] = [];
   protected tailId: string | null = null;
-  protected currentLeafTarget: string | null = null;
+  /**
+   * undefined = 尚无显式 leaf 条目，当前分支末端隐式等于 tailId；
+   * null = 显式回到根；string = 显式分支末端。三种状态不能用 ?? 合并。
+   */
+  protected currentLeafTarget: string | null | undefined = undefined;
   protected readonly idFactory: () => string;
   protected readonly clock: () => Date;
 
@@ -37,7 +41,7 @@ export abstract class BaseSessionRepository implements SessionRepository {
   }
 
   getCurrentLeaf(): string | null {
-    return this.currentLeafTarget ?? this.tailId;
+    return this.currentLeafTarget === undefined ? this.tailId : this.currentLeafTarget;
   }
 
   getEntry(id: string): SessionTreeEntry | undefined {
@@ -102,7 +106,7 @@ export abstract class BaseSessionRepository implements SessionRepository {
     this.entries.push(entry);
     this.tailId = entry.id;
     // 显式 leaf 模式下分支头随消息前移，并立刻持久化新 leaf 条目
-    if (this.currentLeafTarget !== null) {
+    if (this.currentLeafTarget !== undefined) {
       await this.persistLeaf(entry.id);
       this.currentLeafTarget = entry.id;
     }

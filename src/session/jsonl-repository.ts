@@ -8,6 +8,7 @@
 
 import type { SessionFileStore } from "./file-store.ts";
 import { parseSessionFile } from "./parse.ts";
+import { recoverSessionText, type RecoveryResult } from "./recovery.ts";
 import {
   SESSION_FORMAT_VERSION,
   SessionError,
@@ -66,14 +67,35 @@ export class JsonlSessionRepository extends BaseSessionRepository {
     repo.tailId = parsed.entries.length > 0
       ? parsed.entries[parsed.entries.length - 1]!.id
       : null;
-    // leaf 是持久化游标：从最后一条 leaf 条目重建，而不是信任内存状态
+    // leaf 是持久化游标：从最后一条 leaf 条目重建，而不是信任内存状态；
+    // 没有 leaf 条目时保持 undefined（隐式 tail 模式），不能写成 null（那是显式回根）
     const lastLeaf = [...parsed.entries].reverse().find((entry) => entry.type === "leaf");
-    repo.currentLeafTarget = lastLeaf?.type === "leaf" ? lastLeaf.targetId : null;
+    repo.currentLeafTarget = lastLeaf?.type === "leaf" ? lastLeaf.targetId : undefined;
     return repo;
   }
 
   get sessionHeader(): SessionHeader {
     return { ...this.header };
+  }
+
+  /**
+   * D59：崩溃恢复入口。检测并截掉 SIGKILL 留下的未提交尾部行，
+   * 再走正常 open 重建；中间行损坏直接抛 SessionError，不静默丢数据。
+   */
+  static async recover(
+    store: SessionFileStore,
+    options: JsonlRepositoryOptions,
+  ): Promise<{ repo: JsonlSessionRepository; recovery: RecoveryResult }> {
+    const raw = await store.read();
+    if (raw === null) {
+      throw new SessionError("io_error", "cannot recover: session file does not exist");
+    }
+    const recovery = recoverSessionText(raw);
+    if (recovery.recovered) {
+      await store.write(recovery.text);
+    }
+    const repo = await JsonlSessionRepository.open(store, options);
+    return { repo, recovery };
   }
 
   protected async persistEntry(entry: SessionTreeEntry): Promise<void> {

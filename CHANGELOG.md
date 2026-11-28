@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- D59 崩溃注入恢复（`session/recovery.ts`）：SIGKILL 单行未提交尾部截断、中间行损坏
+  拒绝静默丢弃、JsonlSessionRepository.recover 修复后重建；修复 leaf 三态语义
+  （undefined 隐式/null 显式根/string 显式分支）；`docs/session-format.md`、W9 周志；总测试数 276
 - D58 会话搜索（`session/search.ts`）：零索引扫描、分支内默认隔离（跨分支不可见）、
   文本/类型/时间窗过滤、offset/limit 分页、命中片段与 matchIndex；总测试数 271
 - D57 SessionRepository 契约（`session/repository.ts`）+ BaseSessionRepository 公共树逻辑、

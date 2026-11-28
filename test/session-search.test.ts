@@ -56,8 +56,8 @@ describe("session search (D58)", () => {
       idFactory: ids(),
       clock: () => clockAt(10)(),
     });
-    await repo.appendMessage(userTextMessage("alpha"));
-    await repo.setLeaf(null);
+    const alpha = await repo.appendMessage(userTextMessage("alpha"));
+    await repo.setLeaf(alpha.id);
 
     // leaf 条目不在分支内容链上，类型过滤走全文件扫描入口
     const leafHits = searchEntries(repo.allEntries, { entryType: "leaf" });
