@@ -6,9 +6,9 @@
 
 ## 当前状态
 
-- **路线进度**：D8 / 100（模型层起步）
-- **工程基线**：TypeScript strict + ESLint + Vitest，`npm run check` 全绿，当前 79 项测试
-- **已落地能力**：配置与日志、PI 兼容消息类型、faux provider、ModelRegistry、OpenAI 兼容 Provider（非流式 + SSE 流式）、拉取式 EventStream 与 SSE 解析器
+- **路线进度**：D9 / 100（模型层起步）
+- **工程基线**：TypeScript strict + ESLint + Vitest，`npm run check` 全绿，当前 103 项测试
+- **已落地能力**：配置与日志、PI 兼容消息类型、faux provider、ModelRegistry、OpenAI 兼容 Provider（非流式 + SSE 流式 + 工具调用增量）、EventStream、SSE 解析器、零依赖 partial JSON
 - **关卡路线**：G1 v0.1.0（D25）→ G2 v0.2.0（D53）→ G3 v0.3.0（D74）→ G4 v0.4.0（D88）→ G5 v1.0.0（D100）
 
 ## 项目能力概览（括号内为计划落地天数）
@@ -20,7 +20,7 @@
 - Model 元数据、`provider/id` 引用解析、ModelRegistry 与内置 faux 目录（D6，已完成）
 - OpenAI 兼容非流式接口：消息映射、错误归一化、AbortSignal/超时（D7，已完成）
 - 拉取式 EventStream、SSE 任意分片解析、`stream()` text_delta 流式（D8，已完成）
-- partial JSON 工具调用增量解析（D9）
+- partial JSON 工具调用增量解析、tool_call_delta 事件、终态严格校验（D9，已完成）
 - usage 与成本核算（D64）
 
 ### 运行时 pi-agent-core

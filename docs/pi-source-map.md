@@ -14,7 +14,7 @@
 | OpenAI 兼容实现 | `ai/src/providers/`（anthropic.ts、deepseek.ts 同构）、`ai/src/api/openai-completions.ts`、`api/transform-messages.ts` | `src/ai/openai-compatible.ts`、`errors.ts`（complete + stream） | D7–D8 |
 | 事件流抽象 | `ai/src/utils/event-stream.ts` | `src/ai/event-stream.ts`、`assistant-stream.ts` | D8（Agent 事件 D14） |
 | SSE 分片解析 | `ai/src/api/openai-completions.ts` 内流处理 | `src/ai/sse.ts` | D8 |
-| 工具调用 partial JSON | `ai/src/utils/`（流式解析工具） | `src/ai/partial-json.ts` | D9 |
+| 工具调用 partial JSON | `ai/src/utils/json-parse.ts`（PI 依赖 partial-json 包） | `src/ai/partial-json.ts`（零依赖自研）、`assistant-stream.ts` 的 tool_call_delta | D9 |
 | 环境变量密钥 | `ai/src/env-api-keys.ts`、`ai/src/auth/` | `src/core/config.ts`（已有） | D11 |
 | usage/成本结构 | `ai/src/types.ts` 的 `Usage` | `src/context/usage.ts` | D64 |
 

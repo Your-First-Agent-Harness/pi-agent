@@ -6,6 +6,13 @@
 
 ### Added
 
+- `ai/partial-json.ts`：零依赖 partial JSON——repairJson 字符串修复、completePartialJson 结构补全、
+  parseStreamingJson 永不抛错的流式解析
+- 事件流新增 `tool_call_delta`；`stream()` 支持按 index 累积并行工具调用，终态严格校验参数
+- 24 项增量解析测试，总测试数 103
+
+### D8
+
 - `ai/event-stream.ts`：拉取式 EventStream（队列/背压/result/fail，静默处理早到 reject）
 - `ai/assistant-stream.ts`：AssistantMessageEventStream（text_delta/done）
 - `ai/sse.ts`：SSE 子集解析器，支持任意分片、CRLF、多行 data、心跳、flush
