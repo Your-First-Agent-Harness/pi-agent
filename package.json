@@ -25,7 +25,8 @@
     "demo:d046": "node --import tsx scripts/d046-steering.ts",
     "demo:d060": "node --import tsx scripts/d060-crash-recovery.ts",
     "demo:d066": "node --import tsx scripts/d066-backend-benchmark.ts",
-    "demo:d067": "node --import tsx scripts/d067-spill-demo.ts"
+    "demo:d067": "node --import tsx scripts/d067-spill-demo.ts",
+    "demo:d081": "node --import tsx scripts/d081-interactive.ts"
   },
   "license": "MIT",
   "files": [
