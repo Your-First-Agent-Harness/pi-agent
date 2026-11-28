@@ -15,7 +15,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run lint && npm run typecheck && npm run test",
-    "demo:d011": "node --env-file-if-exists=.env --import tsx scripts/d011-real-model.ts"
+    "demo:d011": "node --env-file-if-exists=.env --import tsx scripts/d011-real-model.ts",
+    "demo:d018": "node --import tsx scripts/d018-first-tool.ts"
   },
   "license": "MIT",
   "devDependencies": {
