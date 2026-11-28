@@ -6,7 +6,7 @@ describe("FileMutationQueue (D35)", () => {
     const queue = new FileMutationQueue();
     const order: string[] = [];
 
-    queue.enqueue({
+    void queue.enqueue({
       path: "a.txt",
       apply: () =>
         new Promise((resolve) =>
@@ -16,7 +16,7 @@ describe("FileMutationQueue (D35)", () => {
           }, 20),
         ),
     });
-    queue.enqueue({
+    void queue.enqueue({
       path: "a.txt",
       apply: async () => {
         order.push("a2");
@@ -34,7 +34,7 @@ describe("FileMutationQueue (D35)", () => {
     let maxConcurrent = 0;
 
     for (const path of ["a", "b"]) {
-      queue.enqueue({
+      void queue.enqueue({
         path,
         apply: () =>
           new Promise((resolve) => {
@@ -53,14 +53,14 @@ describe("FileMutationQueue (D35)", () => {
 
   it("records failures without blocking later mutations", async () => {
     const queue = new FileMutationQueue();
-    queue.enqueue({ path: "a", apply: async () => {} });
-    queue.enqueue({
+    void queue.enqueue({ path: "a", apply: async () => {} });
+    void queue.enqueue({
       path: "a",
       apply: async () => {
         throw new Error("disk full");
       },
     });
-    queue.enqueue({ path: "a", apply: async () => {} });
+    void queue.enqueue({ path: "a", apply: async () => {} });
 
     const outcomes = await queue.flush();
     expect(outcomes.map((outcome) => outcome.ok)).toEqual([true, false, true]);
