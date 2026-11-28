@@ -33,6 +33,8 @@
 - D46 steering/follow-up 输入队列（`harness/input-queue.ts`）：one-at-a-time/all
   两种排空模式、FIFO、drain 失败 restore 补偿、idle 相位拒绝；`npm run demo:d046`
   演示工具执行中插话与安全点注入；总测试数 238
+- D47 公开课 #6 `docs/course/06-harness-lifecycle.md`：四层防线（相位机/快照/
+  钩子/save point）、重入安全的死锁写法 vs 入队正确写法、三道作业
 - 周志 W5/W6、反馈归档机制（D26）、多工具协作 demo（D32）
 - 测试：167 项（D25）→ 205 项（D38），32 个测试文件，全绿，运行时依赖保持 0
 
