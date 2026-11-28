@@ -44,6 +44,9 @@
 - D50 缺陷修复日（每项配回归测试）：① stderr 补上 100KB 输出上限，错误流不再能
   绕过截断；② spill 引用改为真实落盘文件（保留内容 + 截断说明头）；③ 超时改
   detached 进程组 `process.kill(-pid)` SIGKILL，孙进程不再残留；总测试数 246
+- D51 发布物料：`docs/install.md`（环境/git/tarball 三套安装路径与故障排查）、
+  package.json `files` 白名单（139 项可控打包内容，无 .env/node_modules）、
+  隔离目录解压试装全绿（check 246 项 + accept:g1/g2 + demo:d046）
 - 周志 W5/W6、反馈归档机制（D26）、多工具协作 demo（D32）
 - 测试：167 项（D25）→ 205 项（D38），32 个测试文件，全绿，运行时依赖保持 0
 
