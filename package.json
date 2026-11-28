@@ -20,6 +20,7 @@
     "accept:g1": "node --import tsx scripts/d025-g1-acceptance.ts",
     "accept:g2": "node --import tsx scripts/d049-g2-acceptance.ts",
     "accept:g3": "node --import tsx scripts/d073-g3-acceptance.ts",
+    "accept:g4": "node --import tsx scripts/d087-g4-acceptance.ts",
     "demo:d032": "node --import tsx scripts/d032-multi-tool.ts",
     "demo:d039": "node --import tsx scripts/d039-defect-replay.ts",
     "demo:d046": "node --import tsx scripts/d046-steering.ts",
