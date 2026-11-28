@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- `ai/model.ts`：PI 兼容的 Model 元数据、ModelCost、`provider/model-id` 引用解析
+- `ai/registry.ts`：ModelRegistry（注册防重、查询、列举、requireResolve 带已知模型清单）
+- `ai/catalog.ts`：内置目录与离线 faux-1 模型
+- 15 项注册表测试，总测试数 37
+
 ## [0.0.0] - 2026-11-28（D1–D5 启动周）
 
 ### Added

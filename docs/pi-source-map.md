@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 消息/内容块/StopReason 类型 | `ai/src/types.ts`（347–445 行） | `src/ai/types.ts` | D4 |
 | 脚本化离线模型 | `ai/src/providers/faux.ts` | `src/ai/faux.ts` | D5 |
-| Provider/Model 注册与目录 | `ai/src/models.ts`、`ai/src/models-store.ts` | `src/ai/registry.ts` | D6 |
+| Provider/Model 注册与目录 | `ai/src/models.ts`、`ai/src/models-store.ts` | `src/ai/model.ts`、`registry.ts`、`catalog.ts` | D6 |
 | OpenAI 兼容实现 | `ai/src/providers/`（anthropic.ts、deepseek.ts 同构） | `src/ai/openai-compatible.ts` | D7–D8 |
 | 事件流抽象 | `ai/src/utils/event-stream.ts` | `src/agent/event-stream.ts` | D8/D14 |
 | 工具调用 partial JSON | `ai/src/utils/`（流式解析工具） | `src/ai/partial-json.ts` | D9 |
