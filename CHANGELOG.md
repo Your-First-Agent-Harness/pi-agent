@@ -47,6 +47,8 @@
 - D51 发布物料：`docs/install.md`（环境/git/tarball 三套安装路径与故障排查）、
   package.json `files` 白名单（139 项可控打包内容，无 .env/node_modules）、
   隔离目录解压试装全绿（check 246 项 + accept:g1/g2 + demo:d046）
+- D52 复盘：v0.2.0 release note（含 G2 leaf 恢复能力的诚实分期说明）、
+  gates.md 分期记录、W8 周志；覆盖率语句 95.94%/分支 88.83%
 - 周志 W5/W6、反馈归档机制（D26）、多工具协作 demo（D32）
 - 测试：167 项（D25）→ 205 项（D38），32 个测试文件，全绿，运行时依赖保持 0
 
