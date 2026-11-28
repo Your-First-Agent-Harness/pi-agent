@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run lint && npm run typecheck && npm run test"
+    "check": "npm run lint && npm run typecheck && npm run test",
+    "demo:d011": "node --env-file-if-exists=.env --import tsx scripts/d011-real-model.ts"
   },
   "license": "MIT",
   "devDependencies": {

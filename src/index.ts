@@ -16,3 +16,4 @@ export * from "./ai/assistant-stream.ts";
 export * from "./ai/sse.ts";
 export * from "./ai/partial-json.ts";
 export * from "./ai/openai-compatible.ts";
+export * from "./ai/model-factory.ts";
