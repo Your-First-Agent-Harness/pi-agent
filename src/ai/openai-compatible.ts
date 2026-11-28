@@ -18,6 +18,7 @@ import { ProviderError, excerptBody } from "./errors.ts";
 import { EventStream } from "./event-stream.ts";
 import type { CompleteOptions, Provider } from "./faux.ts";
 import type { Model } from "./model.ts";
+import { parseStreamingJson } from "./partial-json.ts";
 import { SseParser, isDoneSentinel } from "./sse.ts";
 import {
   type AssistantMessage,
@@ -58,13 +59,29 @@ interface WireCompletionResponse {
   }>;
 }
 
+interface WireStreamToolCall {
+  index: number;
+  id?: string;
+  function?: {
+    name?: string;
+    arguments?: string;
+  };
+}
+
 interface WireStreamChunk {
   choices?: Array<{
     finish_reason?: string | null;
     delta?: {
       content?: string | null;
+      tool_calls?: WireStreamToolCall[];
     };
   }>;
+}
+
+interface PendingToolCall {
+  id: string | undefined;
+  name: string | undefined;
+  argsText: string;
 }
 
 /** 在 complete() 之上支持 SSE 流式的 Provider 形态（D9 补工具调用增量）。 */
@@ -298,22 +315,56 @@ export class OpenAICompatibleProvider implements StreamingProvider {
     const parser = new SseParser();
     let text = "";
     let finishReason: string | null = null;
+    // index 标识同批并行工具调用，Map 保持到达顺序即最终落盘顺序
+    const pendingToolCalls = new Map<number, PendingToolCall>();
+
+    const handleData = (data: string): void => {
+      if (isDoneSentinel(data)) {
+        return;
+      }
+      const parsed = this.parseStreamChunk(data);
+      const choice = parsed.choices?.[0];
+      const delta = choice?.delta?.content;
+      if (typeof delta === "string" && delta.length > 0) {
+        text += delta;
+        stream.push({ type: "text_delta", delta });
+      }
+
+      for (const wireCall of choice?.delta?.tool_calls ?? []) {
+        const existing = pendingToolCalls.get(wireCall.index) ?? {
+          id: undefined,
+          name: undefined,
+          argsText: "",
+        };
+        if (wireCall.id !== undefined) {
+          existing.id = wireCall.id;
+        }
+        if (wireCall.function?.name !== undefined) {
+          existing.name = wireCall.function.name;
+        }
+        if (wireCall.function?.arguments !== undefined) {
+          existing.argsText += wireCall.function.arguments;
+        }
+        pendingToolCalls.set(wireCall.index, existing);
+
+        // 流中尽力解析，部分结构也允许；终态再做严格校验
+        stream.push({
+          type: "tool_call_delta",
+          index: wireCall.index,
+          ...(existing.id !== undefined ? { id: existing.id } : {}),
+          ...(existing.name !== undefined ? { name: existing.name } : {}),
+          arguments: parseStreamingJson<Record<string, unknown>>(existing.argsText),
+        });
+      }
+
+      if (typeof choice?.finish_reason === "string") {
+        finishReason = choice.finish_reason;
+      }
+    };
 
     const consume = (chunk: string): void => {
       for (const event of parser.push(chunk)) {
-        if (isDoneSentinel(event.data)) {
-          continue;
-        }
-        const parsed = this.parseStreamChunk(event.data);
-        const choice = parsed.choices?.[0];
-        const delta = choice?.delta?.content;
-        if (typeof delta === "string" && delta.length > 0) {
-          text += delta;
-          stream.push({ type: "text_delta", delta });
-        }
-        if (typeof choice?.finish_reason === "string") {
-          finishReason = choice.finish_reason;
-        }
+        handleData(event.data);
       }
     };
 
@@ -328,23 +379,39 @@ export class OpenAICompatibleProvider implements StreamingProvider {
       }
       consume(decoder.decode());
       for (const event of parser.flush()) {
-        if (!isDoneSentinel(event.data)) {
-          const parsed = this.parseStreamChunk(event.data);
-          const fr = parsed.choices?.[0]?.finish_reason;
-          if (typeof fr === "string") {
-            finishReason = fr;
-          }
-        }
+        handleData(event.data);
       }
     } finally {
       reader.releaseLock();
+    }
+
+    const content: AssistantMessage["content"] = text.length > 0 ? [textBlock(text)] : [];
+    for (const [index, pending] of [...pendingToolCalls.entries()].sort((a, b) => a[0] - b[0])) {
+      if (!pending.id || !pending.name) {
+        throw new ProviderError(
+          `Streamed tool call #${index} is missing id or name at end of stream`,
+        );
+      }
+      // 终态严格校验：不接受半截参数，Agent Loop 只处理结构完整的消息
+      let args: Record<string, unknown>;
+      try {
+        args = pending.argsText.trim() === ""
+          ? {}
+          : (JSON.parse(pending.argsText) as Record<string, unknown>);
+      } catch (error) {
+        throw new ProviderError(
+          `Tool call "${pending.name}" ended with invalid JSON arguments`,
+          { cause: error },
+        );
+      }
+      content.push(toolCallBlock(pending.name, args, pending.id));
     }
 
     stream.push({
       type: "done",
       message: {
         role: "assistant",
-        content: text.length > 0 ? [textBlock(text)] : [],
+        content,
         stopReason: mapFinishReason(finishReason),
         timestamp: Date.now(),
       },

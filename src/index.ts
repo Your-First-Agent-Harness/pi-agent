@@ -14,4 +14,5 @@ export * from "./ai/errors.ts";
 export * from "./ai/event-stream.ts";
 export * from "./ai/assistant-stream.ts";
 export * from "./ai/sse.ts";
+export * from "./ai/partial-json.ts";
 export * from "./ai/openai-compatible.ts";

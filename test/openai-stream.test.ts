@@ -6,7 +6,7 @@ import type {
 import { ProviderError } from "../src/ai/errors.ts";
 import type { Model } from "../src/ai/model.ts";
 import { OpenAICompatibleProvider } from "../src/ai/openai-compatible.ts";
-import type { AssistantMessage } from "../src/ai/types.ts";
+import type { AssistantMessage, ToolCall } from "../src/ai/types.ts";
 import { userTextMessage } from "../src/ai/types.ts";
 
 const model: Model = {
@@ -41,6 +41,10 @@ const SSE_DOCUMENT = [
   "data: [DONE]",
   "",
 ].join("\n");
+
+function sseLine(payload: unknown): string {
+  return `data: ${JSON.stringify(payload)}\n\n`;
+}
 
 function sseResponse(body: string, cutSize: number): Response {
   const encoder = new TextEncoder();
@@ -161,5 +165,106 @@ describe("OpenAICompatibleProvider.stream", () => {
 
     const stream = provider.stream([], { signal: controller.signal });
     await expect(stream.result()).rejects.toMatchObject({ name: "AbortError" });
+  });
+
+  it("reassembles fragmented tool call arguments with tool_call_delta events", async () => {
+    // 参数被拆成 4 个分片，且与 SSE 切块再次叠加
+    const document = [
+      sseLine({
+        choices: [
+          {
+            delta: {
+              tool_calls: [
+                { index: 0, id: "call-9", type: "function", function: { name: "read", arguments: "" } },
+              ],
+            },
+            finish_reason: null,
+          },
+        ],
+      }),
+      sseLine({ choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: '{"path"' } }] }, finish_reason: null }] }),
+      sseLine({ choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: ':"notes' } }] }, finish_reason: null }] }),
+      sseLine({ choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: '.md"}' } }] }, finish_reason: null }] }),
+      sseLine({ choices: [{ delta: {}, finish_reason: "tool_calls" }] }),
+      "data: [DONE]\n\n",
+    ].join("");
+
+    const fake: FakeFetch = async () => sseResponse(document, 3);
+    const provider = new OpenAICompatibleProvider({
+      model,
+      apiKey: "sk-test",
+      fetchImpl: fake as typeof fetch,
+    });
+
+    const { events, message } = await collect(provider.stream([userTextMessage("read it")]));
+
+    const toolDeltas = events.filter((event) => event.type === "tool_call_delta");
+    expect(toolDeltas[0]).toMatchObject({ type: "tool_call_delta", index: 0, id: "call-9", name: "read" });
+    // 最后一个 delta 必须已能解析出完整参数
+    const lastDelta = toolDeltas[toolDeltas.length - 1];
+    expect(lastDelta?.type === "tool_call_delta" && lastDelta.arguments).toEqual({
+      path: "notes.md",
+    });
+
+    expect(message.stopReason).toBe("toolUse");
+    const toolCall = message.content[0] as ToolCall;
+    expect(toolCall).toMatchObject({
+      type: "toolCall",
+      id: "call-9",
+      name: "read",
+      arguments: { path: "notes.md" },
+    });
+  });
+
+  it("orders parallel tool calls by their stream index in the final message", async () => {
+    const document = [
+      sseLine({ choices: [{ delta: { tool_calls: [{ index: 1, id: "c2", function: { name: "bash", arguments: "" } }] }, finish_reason: null }] }),
+      sseLine({ choices: [{ delta: { tool_calls: [{ index: 0, id: "c1", function: { name: "read", arguments: "" } }] }, finish_reason: null }] }),
+      sseLine({ choices: [{ delta: { tool_calls: [{ index: 1, function: { arguments: "{}" } }] }, finish_reason: null }] }),
+      sseLine({ choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: "{}" } }] }, finish_reason: null }] }),
+      sseLine({ choices: [{ delta: {}, finish_reason: "tool_calls" }] }),
+    ].join("");
+
+    const fake: FakeFetch = async () => sseResponse(document, 5);
+    const provider = new OpenAICompatibleProvider({
+      model,
+      apiKey: "sk-test",
+      fetchImpl: fake as typeof fetch,
+    });
+
+    const { message } = await collect(provider.stream([]));
+    expect((message.content as ToolCall[]).map((call) => call.id)).toEqual(["c1", "c2"]);
+  });
+
+  it("fails the stream when terminal tool arguments are not valid JSON", async () => {
+    const document = [
+      sseLine({ choices: [{ delta: { tool_calls: [{ index: 0, id: "c1", function: { name: "read", arguments: "{ broken" } }] }, finish_reason: null }] }),
+      sseLine({ choices: [{ delta: {}, finish_reason: "tool_calls" }] }),
+    ].join("");
+
+    const fake: FakeFetch = async () => sseResponse(document, 7);
+    const provider = new OpenAICompatibleProvider({
+      model,
+      apiKey: "sk-test",
+      fetchImpl: fake as typeof fetch,
+    });
+
+    await expect(collect(provider.stream([]))).rejects.toThrow(ProviderError);
+  });
+
+  it("fails the stream when a tool call is missing id or name at the end", async () => {
+    const document = [
+      sseLine({ choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: "{}" } }] }, finish_reason: null }] }),
+      sseLine({ choices: [{ delta: {}, finish_reason: "tool_calls" }] }),
+    ].join("");
+
+    const fake: FakeFetch = async () => sseResponse(document, 4);
+    const provider = new OpenAICompatibleProvider({
+      model,
+      apiKey: "sk-test",
+      fetchImpl: fake as typeof fetch,
+    });
+
+    await expect(collect(provider.stream([]))).rejects.toThrow(/missing id or name/);
   });
 });
