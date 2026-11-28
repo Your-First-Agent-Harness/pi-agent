@@ -22,6 +22,9 @@
 - D42 phase 状态机：idle/turn/compaction/retry 四相位，结构操作同步占位、忙时抛
   HarnessError("busy")，队列操作 idle 时抛 invalid_state，run() 模板 finally 必复位；
   含三相位失败复位与 finish 幂等测试，总测试数 216
+- D43 save point 与待落盘会话写（`session-write-queue.ts`）：忙时写入队、save point
+  按序 flush（agent 消息先于 pending 写）、persister 失败保队列可重试、abort 不丢写；
+  persistThenEmit 保证 message_end 先持久化后通知；总测试数 222
 - 周志 W5/W6、反馈归档机制（D26）、多工具协作 demo（D32）
 - 测试：167 项（D25）→ 205 项（D38），32 个测试文件，全绿，运行时依赖保持 0
 
