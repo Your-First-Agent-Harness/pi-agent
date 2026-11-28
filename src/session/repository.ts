@@ -7,20 +7,36 @@
  */
 
 import type { AgentMessage } from "../agent/types.ts";
-import type { LeafEntry, MessageEntry, SessionTreeEntry } from "./types.ts";
+import type { Usage } from "../context/usage.ts";
+import type {
+  CompactionEntry,
+  LeafEntry,
+  MessageEntry,
+  SessionTreeEntry,
+} from "./types.ts";
 import type { SearchHit, SearchOptions } from "./search.ts";
+
+export interface NewCompactionInput {
+  summary: string;
+  firstKeptEntryId: string;
+  tokensBefore: number;
+  usage?: Usage;
+}
 
 export interface SessionRepository {
   readonly sessionId: string;
   readonly length: number;
 
-  appendMessage(message: AgentMessage): Promise<MessageEntry>;
+  appendMessage(message: AgentMessage, usage?: Usage): Promise<MessageEntry>;
+  appendCompaction(input: NewCompactionInput): Promise<CompactionEntry>;
   setLeaf(targetId: string | null): Promise<LeafEntry>;
   forkFrom(entryId: string): Promise<LeafEntry>;
 
   getCurrentLeaf(): string | null;
   getEntry(id: string): SessionTreeEntry | undefined;
-  /** 沿 parentId 从 leaf 回溯到根，返回根→leaf 的有序条目（leaf 游标条目除外）。 */
+  /** 沿 parentId 从 leaf 回溯到根，返回根→leaf 的完整条目链（含 compaction，不含 leaf 游标）。 */
+  branchEntries(startId?: string): SessionTreeEntry[];
+  /** 沿 parentId 从 leaf 回溯到根，返回根→leaf 的消息条目（leaf/compaction 标记除外）。 */
   entriesOnBranch(startId?: string): SessionTreeEntry[];
   messagesOnBranch(): AgentMessage[];
   /** 分支内搜索；全文件扫描请对 allEntries 使用 searchEntries。 */

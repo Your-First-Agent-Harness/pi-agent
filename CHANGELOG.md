@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- D69 auto-compaction（`context/compaction.ts`）：4 字符/token 估算与阈值判断
+  （`contextTokens > window - reserve`）、反向累计切点只落在 user 轮次边界（不切断
+  assistant/toolResult）、CompactionEntry + firstKeptEntryId 追加落树（历史不删除）、
+  rebuildContext 让 LLM 只见摘要 user 消息 + 保留段；重复压缩沿上一轮 firstKept 划界并
+  透传 previousSummary；SummaryProvider 注入支持 faux 离线摘要；三后端契约测试覆盖
+  compaction 持久化，JSONL 重开往返与坏行号校验；17 项测试，总测试数 327
 - D68 公开课 #9 `docs/course/09-storage-choices.md`：文件/SQLite/PG 三档边界
   与 D66 实测数据、SessionRepository 契约的可替换性、v1→v3 迁移注册表四条硬规则、
   usage 成本账如何联动截断（D65）与压缩（D69）两道预算防线；含答疑预案与三道作业

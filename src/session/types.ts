@@ -51,7 +51,20 @@ export interface LeafEntry extends SessionEntryBase {
   targetId: string | null;
 }
 
-export type SessionTreeEntry = MessageEntry | LeafEntry;
+/**
+ * 自动压缩标记（D69）。旧上下文被摘要替代后，树上追加本条目而不是删除历史：
+ * firstKeptEntryId 指向保留段起点，重建上下文时只暴露摘要 + 该起点之后的消息。
+ * 重复压缩时，上一条 compaction 的摘要进入下一轮 summarize 的输入。
+ */
+export interface CompactionEntry extends SessionEntryBase {
+  type: "compaction";
+  summary: string;
+  firstKeptEntryId: string;
+  tokensBefore: number;
+  usage?: import("../context/usage.ts").Usage;
+}
+
+export type SessionTreeEntry = MessageEntry | LeafEntry | CompactionEntry;
 
 /** 解析器产出的完整会话文件结构。 */
 export interface ParsedSession {

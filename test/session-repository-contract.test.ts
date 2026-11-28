@@ -97,6 +97,30 @@ describe.each(factories)("SessionRepository contract: %s", (_name, makeRepo) => 
     await expect(repo.setLeaf("ghost")).rejects.toThrow(/unknown leaf target/);
   });
 
+  it("D69: persists compaction markers on the branch without polluting message views", async () => {
+    const repo = await makeRepo();
+    const m1 = await repo.appendMessage(userTextMessage("a"));
+    await repo.appendMessage(assistantTextMessage("b"));
+    const compaction = await repo.appendCompaction({
+      summary: "checkpoint",
+      firstKeptEntryId: m1.id,
+      tokensBefore: 42,
+    });
+    expect(compaction.type).toBe("compaction");
+    expect(compaction.firstKeptEntryId).toBe(m1.id);
+    expect(compaction.tokensBefore).toBe(42);
+
+    const branchKinds = repo.branchEntries().map((entry) => entry.type);
+    expect(branchKinds).toContain("compaction");
+    // 消息视图与分支回溯保持只含消息，compaction 是独立标记
+    expect(repo.messagesOnBranch()).toHaveLength(2);
+    expect(repo.entriesOnBranch().every((entry) => entry.type === "message")).toBe(true);
+
+    await expect(
+      repo.appendCompaction({ summary: "x", firstKeptEntryId: "ghost", tokensBefore: 1 }),
+    ).rejects.toThrow(SessionError);
+  });
+
   it("returns defensive copies", async () => {
     const repo = await makeRepo();
     const entry = await repo.appendMessage(userTextMessage("locked"));

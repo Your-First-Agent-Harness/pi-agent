@@ -108,6 +108,36 @@ function parseEntry(line: string, lineNumber: number): SessionTreeEntry {
     };
   }
 
+  if (value.type === "compaction") {
+    if (typeof value.summary !== "string" || value.summary.length === 0) {
+      throw new SessionError("invalid_session", "compaction entry is missing summary", lineNumber);
+    }
+    if (typeof value.firstKeptEntryId !== "string" || value.firstKeptEntryId.length === 0) {
+      throw new SessionError(
+        "invalid_session",
+        "compaction entry is missing firstKeptEntryId",
+        lineNumber,
+      );
+    }
+    if (typeof value.tokensBefore !== "number" || value.tokensBefore < 0) {
+      throw new SessionError(
+        "invalid_session",
+        "compaction tokensBefore must be a non-negative number",
+        lineNumber,
+      );
+    }
+    return {
+      type: "compaction",
+      id: value.id as string,
+      parentId: value.parentId as string | null,
+      timestamp: value.timestamp as string,
+      summary: value.summary,
+      firstKeptEntryId: value.firstKeptEntryId,
+      tokensBefore: value.tokensBefore,
+      ...(value.usage !== undefined ? { usage: value.usage as MessageEntry["usage"] } : {}),
+    };
+  }
+
   throw new SessionError(
     "invalid_session",
     `unsupported entry type: ${String(value.type)}`,
