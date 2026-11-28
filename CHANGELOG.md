@@ -38,6 +38,9 @@
 - D48 ToolRegistry 工具白名单（`harness/tool-registry.ts`）：重名/未知名/重复激活
   拒绝且失败不改状态、按名即时解析、每会话实例隔离、active 变更产出
   active_tools_change 持久化条目；HarnessErrorCode 扩 invalid_argument；总测试数 243
+- D49 G2 联验脚本（`npm run accept:g2`）：临时会话目录内串起四工具 + Registry +
+  PhaseMachine + HarnessState + JSONL save point + 输入队列 + 钩子，18 项断言全过；
+  leaf 恢复项诚实标注待 D55-D59 补验
 - 周志 W5/W6、反馈归档机制（D26）、多工具协作 demo（D32）
 - 测试：167 项（D25）→ 205 项（D38），32 个测试文件，全绿，运行时依赖保持 0
 
