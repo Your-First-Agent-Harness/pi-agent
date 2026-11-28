@@ -9,12 +9,14 @@ import type { AgentMessage } from "../agent/types.ts";
 import type { Usage } from "../context/usage.ts";
 import {
   SessionError,
+  type BranchSummaryEntry,
   type CompactionEntry,
   type LeafEntry,
   type MessageEntry,
   type SessionTreeEntry,
 } from "./types.ts";
 import type {
+  NewBranchSummaryInput,
   NewCompactionInput,
   RepositoryIdOptions,
   SessionRepository,
@@ -148,6 +150,31 @@ export abstract class BaseSessionRepository implements SessionRepository {
       firstKeptEntryId: input.firstKeptEntryId,
       tokensBefore: input.tokensBefore,
       ...(input.usage ? { usage: input.usage } : {}),
+    };
+    await this.persistTreeEntry(entry);
+    return structuredClone(entry);
+  }
+
+  /**
+   * D70：追加分支摘要标记。fromId 必须指向已存在的旧 leaf；
+   * 文件清单随条目持久化，导航回该分支时可直接读出累计文件操作。
+   */
+  async appendBranchSummary(input: NewBranchSummaryInput): Promise<BranchSummaryEntry> {
+    if (!this.entries.some((entry) => entry.id === input.fromId)) {
+      throw new SessionError(
+        "invalid_session",
+        `unknown branch summary fromId: ${input.fromId}`,
+      );
+    }
+    const entry: BranchSummaryEntry = {
+      type: "branch_summary",
+      id: this.idFactory(),
+      parentId: this.getCurrentLeaf(),
+      timestamp: this.clock().toISOString(),
+      summary: input.summary,
+      fromId: input.fromId,
+      readFiles: [...input.readFiles],
+      modifiedFiles: [...input.modifiedFiles],
     };
     await this.persistTreeEntry(entry);
     return structuredClone(entry);

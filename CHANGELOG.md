@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- D70 branch summarization（`context/branch-summary.ts`）：toolCall 累计文件操作
+  （read/write/edit 路径去重，bash 不计）、最近公共祖先切分旧分支独有消息、
+  BranchSummaryEntry 持久化结构化摘要与文件清单（模型摘要后确定性追加，不依赖模型自觉）、
+  navigateWithSummary 切换 leaf 前自动生成；withRetry 只重试 transient 错误、指数退避、
+  完整事件序列可观测（sleep 注入零等待测试），aborted/确定性失败不重试；三后端契约覆盖；
+  14 项测试，总测试数 341
 - D69 auto-compaction（`context/compaction.ts`）：4 字符/token 估算与阈值判断
   （`contextTokens > window - reserve`）、反向累计切点只落在 user 轮次边界（不切断
   assistant/toolResult）、CompactionEntry + firstKeptEntryId 追加落树（历史不删除）、

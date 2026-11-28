@@ -64,7 +64,19 @@ export interface CompactionEntry extends SessionEntryBase {
   usage?: import("../context/usage.ts").Usage;
 }
 
-export type SessionTreeEntry = MessageEntry | LeafEntry | CompactionEntry;
+/**
+ * 分支摘要标记（D70）。从旧分支导航到其他分支时，旧分支独有的消息被浓缩成本条目，
+ * 携带累计文件操作清单；fromId 记录被摘要的旧 leaf，摘要文本结构化可审计。
+ */
+export interface BranchSummaryEntry extends SessionEntryBase {
+  type: "branch_summary";
+  summary: string;
+  fromId: string;
+  readFiles: string[];
+  modifiedFiles: string[];
+}
+
+export type SessionTreeEntry = MessageEntry | LeafEntry | CompactionEntry | BranchSummaryEntry;
 
 /** 解析器产出的完整会话文件结构。 */
 export interface ParsedSession {

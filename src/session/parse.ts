@@ -138,11 +138,41 @@ function parseEntry(line: string, lineNumber: number): SessionTreeEntry {
     };
   }
 
+  if (value.type === "branch_summary") {
+    if (typeof value.summary !== "string" || value.summary.length === 0) {
+      throw new SessionError("invalid_session", "branch_summary is missing summary", lineNumber);
+    }
+    if (typeof value.fromId !== "string" || value.fromId.length === 0) {
+      throw new SessionError("invalid_session", "branch_summary is missing fromId", lineNumber);
+    }
+    if (!isStringArray(value.readFiles) || !isStringArray(value.modifiedFiles)) {
+      throw new SessionError(
+        "invalid_session",
+        "branch_summary file lists must be string arrays",
+        lineNumber,
+      );
+    }
+    return {
+      type: "branch_summary",
+      id: value.id as string,
+      parentId: value.parentId as string | null,
+      timestamp: value.timestamp as string,
+      summary: value.summary,
+      fromId: value.fromId,
+      readFiles: value.readFiles,
+      modifiedFiles: value.modifiedFiles,
+    };
+  }
+
   throw new SessionError(
     "invalid_session",
     `unsupported entry type: ${String(value.type)}`,
     lineNumber,
   );
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
 }
 
 function parseJsonLine(line: string, lineNumber: number): unknown {
