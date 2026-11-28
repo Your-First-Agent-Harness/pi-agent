@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- D76 TUI 输入层（`src/tui/`）：parseKeypress 翻译控制键/CSI/SS3 方向键/Alt 组合/
+  UTF-8 可打印字符（未知序列显式 unknown）；StdinBuffer 跨 chunk 拼装残缺转义序列、
+  bracketed paste 状态机（粘贴内容跨 chunk 不产生按键事件，定时器可注入）；
+  KeybindingRegistry 表驱动匹配（组件禁硬编码 keyId、用户配置覆盖、反查 action）；
+  Terminal 适配器 raw mode 进出与 `ESC[?2004` 粘贴开关，非 TTY 优雅降级，
+  withRawMode 的 finally 保证异常时终端状态恢复；字节流夹具 16 项测试，总测试数 381
 - D75 公开课 #10 `docs/course/10-context-engineering.md`：预算→截断→压缩→
   分支摘要→技能→system prompt 五道闸决策链（含「只改 LLM 所见、不删系统所记」
   共性）、4 字符/token 启发式与阈值公式、100 轮 benchmark 压缩时点现场推演
