@@ -14,6 +14,8 @@
 - 复盘沉淀：`docs/agent-lifecycle.md` 事件时序与失败落点、barrier 生命周期回归测试（D38）
 - D39 缺陷修复回放 demo（`npm run demo:d039`）：faux 驱动「测试红 → read 定位 →
   edit 首次失败回喂 → 精确修复 diff → 测试绿」，脚本内置四项证据自检与非零退出码
+- D40 公开课 #5 `docs/course/05-editing-tools.md`：唯一匹配、unified diff、
+  变更队列 tail 链、bash 四道闸与教学简化边界，含编辑冲突现场演示脚本与三道作业
 - 周志 W5/W6、反馈归档机制（D26）、多工具协作 demo（D32）
 - 测试：167 项（D25）→ 205 项（D38），32 个测试文件，全绿，运行时依赖保持 0
 

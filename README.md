@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-- **路线进度**：D38 / 100，**G1 v0.1.0 已发布**，W6 工具层与 Agent 门面完成
+- **路线进度**：D40 / 100，**G1 v0.1.0 已发布**，W6 工具层与 Agent 门面完成，下周进入 AgentHarness 编排层
 - **工程基线**：TypeScript strict + ESLint + Vitest，`npm run check` 全绿，当前 205 项测试（32 个测试文件），运行时依赖 0
 - **已落地能力**：模型层（faux/OpenAI 兼容/SSE/partial JSON）、事件驱动 Agent Loop、工具 schema 校验、错误回喂、取消超时、并行/顺序执行；read/write/edit/bash 四工具（ExecutionEnv/ShellEnv 注入、路径保护、变更队列、spill）；有状态 Agent 门面（barrier 订阅、abort/waitForIdle）；`npm run accept:g1` 离线验收通过
 - **关卡路线**：G1 v0.1.0（D25）→ G2 v0.2.0（D53）→ G3 v0.3.0（D74）→ G4 v0.4.0（D88）→ G5 v1.0.0（D100）
