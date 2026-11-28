@@ -156,7 +156,7 @@ npm install --ignore-scripts
 npm run check         # lint + typecheck + 22 项测试
 ```
 
-- 想跟课程：打开 `docs/curriculum/逐日任务卡-D1-D100.md`，从 D1 按天推进，每天切一个 `Dxxx` 分支。
+- 想跟课程：打开 `docs/curriculum/逐日任务卡-D1-D100.md`，从 D1 按天推进。分支规则：一个分支只对应一天——每天从最新 `main` 切 `Dxxx`，check 绿后 `--no-ff` 合并回 `main` 并保留分支，关卡日再打 tag；当天讲解见 `docs/daily/Dxxx-*.md`。
 - 想对照真实实现：按 `docs/pi-source-map.md` 的路径打开本地 pi-monorepo 源码。
 - 想看架构决策：`docs/adr/`。
 - 想了解每关验收标准：`docs/gates.md`。
