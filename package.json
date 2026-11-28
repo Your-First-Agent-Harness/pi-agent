@@ -21,7 +21,8 @@
     "accept:g2": "node --import tsx scripts/d049-g2-acceptance.ts",
     "demo:d032": "node --import tsx scripts/d032-multi-tool.ts",
     "demo:d039": "node --import tsx scripts/d039-defect-replay.ts",
-    "demo:d046": "node --import tsx scripts/d046-steering.ts"
+    "demo:d046": "node --import tsx scripts/d046-steering.ts",
+    "demo:d060": "node --import tsx scripts/d060-crash-recovery.ts"
   },
   "license": "MIT",
   "files": [

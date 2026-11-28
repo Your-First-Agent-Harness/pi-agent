@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- D60 五次崩溃一致性 demo（`npm run demo:d060`）：真实临时文件上五个写入阶段截断，
+  recover 后 leaf/parentId 链/分支 transcript 全量比对，含中间行损坏拒绝抽查
 - D59 崩溃注入恢复（`session/recovery.ts`）：SIGKILL 单行未提交尾部截断、中间行损坏
   拒绝静默丢弃、JsonlSessionRepository.recover 修复后重建；修复 leaf 三态语义
   （undefined 隐式/null 显式根/string 显式分支）；`docs/session-format.md`、W9 周志；总测试数 276
