@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+- D82 公开课 #11 `docs/course/11-terminal-rendering.md`：ANSI/CSI 速成
+  （2004 粘贴/1049 备用屏/2026 同步输出）、stdin→按键→组件→行缓冲→差分帧
+  完整管线、行级 diff 的字节账、同步模式防撕裂原理与「增强非保证」定位、
+  现场加组件五步流程与检查清单；含答疑预案与光标/Spinner/抓包三道作业
 - D81 Demo 日：`npm run demo:d081` headless 交互式 mini-pi（10 项断言，退出码 0），
   四幕覆盖键入问题、Tab 路径补全回填、faux 回复分块「流式」逐帧揭示、工具调用折叠/展开；
   配套 `tui/autocomplete.ts`（精确 > 前缀 > 子序列模糊打分、CompletionModel 循环选择）
