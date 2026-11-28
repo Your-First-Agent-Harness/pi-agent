@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+- D67 Demo 日（`npm run demo:d067`，19 项断言）：第一幕 JSONL/SQLite 同负载
+  200 条消息重开后条目数、leaf、transcript 逐条一致；第二幕真实子进程打印
+  10 万行（每千行含中文标记），展示文本压在 50KB 预算内且头尾保留、省略标记
+  显式可见、全程无 U+FFFD，spill 文件完整保存 10 万行，行级 head/tail 截断只给完整行
 - D66 复盘日：ADR-004《JSONL 与 SQLite 的分工》（契约唯一、JSONL 默认、
   SQLite 隔离在 `session/sqlite/`、诚实记录 8.2x 写入与 1.37x 体积成本）；
   `npm run demo:d066` 双后端基准脚本（2000 条消息同负载，时序仅参考、
