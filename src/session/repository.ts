@@ -8,6 +8,7 @@
 
 import type { AgentMessage } from "../agent/types.ts";
 import type { LeafEntry, MessageEntry, SessionTreeEntry } from "./types.ts";
+import type { SearchHit, SearchOptions } from "./search.ts";
 
 export interface SessionRepository {
   readonly sessionId: string;
@@ -22,6 +23,8 @@ export interface SessionRepository {
   /** 沿 parentId 从 leaf 回溯到根，返回根→leaf 的有序条目（leaf 游标条目除外）。 */
   entriesOnBranch(startId?: string): SessionTreeEntry[];
   messagesOnBranch(): AgentMessage[];
+  /** 分支内搜索；全文件扫描请对 allEntries 使用 searchEntries。 */
+  search(options: SearchOptions): SearchHit[];
 }
 
 export interface RepositoryIdOptions {

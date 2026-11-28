@@ -5,3 +5,4 @@ export * from "./repository.ts";
 export * from "./base-session-repository.ts";
 export * from "./memory-repository.ts";
 export * from "./jsonl-repository.ts";
+export * from "./search.ts";
