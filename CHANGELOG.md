@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+- D84 CBOR 解码器与 uint32-be 长度帧（`src/protocol/cbor/decoder.ts`、
+  `src/protocol/framing.ts`）：严格子集解码器支持 major 0–5 定长项与
+  false/true/null/float64，拒绝 tag、indefinite-length/break、重复 map 键、
+  非字符串键、非法 UTF-8、非有限数与保留参数，trailing data 与各类截断一律
+  CborError；FrameDecoder 应对任意分片/粘包，4 字节头凑齐即先校验长度，
+  超限帧不缓冲任何载荷即进入 failed 态，64KiB 块池避免碎片分片撑爆内存，
+  end() 捕获半截头/半截载荷，支持零长度帧；49 项测试（含逐字节喂入与
+  CBOR-over-framing 端到端），总测试数 503
 - D83 CBOR 子集编码器（`src/protocol/cbor/`，W13 协议周开篇）：严格定长
   RFC 8949 子集，支持 null/bool/安全整数（major 1 负数按 -1-value 编码）/
   float64（含 -0）/UTF-8 字符串/字节串/定长数组/字符串键 map；头部参数取最短
