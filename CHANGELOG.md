@@ -30,6 +30,9 @@
   terminate 仅在整批一致时提前停止；总测试数 229
 - D45 复盘：ADR-003《快照与在途请求的边界》、重入测试 3 项（监听器/钩子内发起写入
   不丢不乱序、失败补偿）、W7 周志；总测试数 232
+- D46 steering/follow-up 输入队列（`harness/input-queue.ts`）：one-at-a-time/all
+  两种排空模式、FIFO、drain 失败 restore 补偿、idle 相位拒绝；`npm run demo:d046`
+  演示工具执行中插话与安全点注入；总测试数 238
 - 周志 W5/W6、反馈归档机制（D26）、多工具协作 demo（D32）
 - 测试：167 项（D25）→ 205 项（D38），32 个测试文件，全绿，运行时依赖保持 0
 
