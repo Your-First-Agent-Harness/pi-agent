@@ -101,7 +101,7 @@ describe("session tree, leaf and branching (D56)", () => {
 
     // 手工构造悬空 parent 的损坏文件
     const broken = new MemoryFileStore();
-    broken.content = JSON.stringify({ type: "session", version: 1, id: "x", timestamp: "t", cwd: "/w" }) + "\n"
+    broken.content = JSON.stringify({ type: "session", version: 3, id: "x", timestamp: "t", cwd: "/w" }) + "\n"
       + JSON.stringify({ type: "message", id: "a", parentId: "missing", timestamp: "t", message: userTextMessage("x") }) + "\n";
     const dangling = await JsonlSessionRepository.open(broken, {
       sessionId: "x",
@@ -114,7 +114,7 @@ describe("session tree, leaf and branching (D56)", () => {
 
   it("detects parent cycles as corruption rather than looping forever", async () => {
     const store = new MemoryFileStore();
-    const header = JSON.stringify({ type: "session", version: 1, id: "x", timestamp: "t", cwd: "/w" });
+    const header = JSON.stringify({ type: "session", version: 3, id: "x", timestamp: "t", cwd: "/w" });
     const a = JSON.stringify({ type: "message", id: "a", parentId: "b", timestamp: "t", message: userTextMessage("a") });
     const b = JSON.stringify({ type: "message", id: "b", parentId: "a", timestamp: "t", message: userTextMessage("b") });
     store.content = `${header}\n${a}\n${b}\n`;

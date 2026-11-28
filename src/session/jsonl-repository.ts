@@ -9,6 +9,7 @@
 import type { SessionFileStore } from "./file-store.ts";
 import { parseSessionFile } from "./parse.ts";
 import { recoverSessionText, type RecoveryResult } from "./recovery.ts";
+import { migrateSessionFile, type MigrationResult } from "./migrations.ts";
 import {
   SESSION_FORMAT_VERSION,
   SessionError,
@@ -100,5 +101,25 @@ export class JsonlSessionRepository extends BaseSessionRepository {
 
   protected async persistEntry(entry: SessionTreeEntry): Promise<void> {
     await this.store.append(`${JSON.stringify(entry)}\n`);
+  }
+
+  /**
+   * D63：把旧版本会话迁移到当前格式并就地重写，再正常 open。
+   * 已是当前版本时 applied 为空数组、文件不重写。
+   */
+  static async migrate(
+    store: SessionFileStore,
+    options: JsonlRepositoryOptions,
+  ): Promise<{ repo: JsonlSessionRepository; migration: MigrationResult }> {
+    const raw = await store.read();
+    if (raw === null) {
+      throw new SessionError("io_error", "cannot migrate: session file does not exist");
+    }
+    const migration = migrateSessionFile(raw);
+    if (migration.applied.length > 0) {
+      await store.write(migration.text);
+    }
+    const repo = await JsonlSessionRepository.open(store, options);
+    return { repo, migration };
   }
 }

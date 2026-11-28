@@ -1,7 +1,8 @@
-# 会话文件格式（教学版 v1）
+# 会话文件格式（教学版 v3）
 
 > 对应代码：`src/session/`；对照 PI：`coding-agent/docs/session-format.md`、
-> `agent/src/harness/session/jsonl-repo.ts`（PI 已演进到 version 3）。
+> `agent/src/harness/session/jsonl-repo.ts`。
+> 教学版直接以 v3（树 + custom 角色）落盘，v1/v2 由 `migrations.ts` 升级支持。
 
 ## 1. 物理布局：一个会话一个 JSONL 文件
 
@@ -32,7 +33,7 @@
 | 字段 | 规则 |
 |---|---|
 | type | 必须等于 `"session"` |
-| version | 必须等于当前 `SESSION_FORMAT_VERSION`（1） |
+| version | 必须等于当前 `SESSION_FORMAT_VERSION`（3）；旧版本走 `JsonlSessionRepository.migrate` |
 | id | 非空字符串；重开时必须与请求的 sessionId 一致 |
 | timestamp | 非空 ISO 字符串 |
 | cwd | 非空字符串 |
@@ -63,7 +64,20 @@
 - `JsonlSessionRepository.recover` 修复文本后走正常 `open` 重建，
   重开后的 leaf 游标完全由最后一条 leaf 条目推导，不依赖任何内存状态
 
-## 5. 与 PI 的版本差距
+## 5. 迁移注册表（D63）
+
+`migrations.ts` 把每个版本跳变做成显式注册的 `MigrationStep`：
+
+| 跳变 | 名称 | 内容 |
+|---|---|---|
+| v1 → v2 | linear-to-tree | 线性条目补 id/parentId 链 |
+| v2 → v3 | rename-hook-message | `hookMessage` 角色改名 `custom` |
+
+安全规则：缺步骤直接阻断（不允许跳级猜测）、只升不降（降级报 SessionError）、
+迁移是纯函数，`JsonlSessionRepository.migrate` 负责重写文件并重新 open。
+每个版本跳变都有独立夹具测试（`test/session-migrations.test.ts`）。
+
+## 6. 与 PI 的版本差距
 
 PI 的 format v3 在 v1 基础上增加了 thinking/model/active_tools 变更条目、
 compaction/branch_summary/custom 条目与 metadata。教学版按课程节奏增量引入：
@@ -73,7 +87,4 @@ compaction/branch_summary/custom 条目与 metadata。教学版按课程节奏�
 | message + leaf | D55-D56（已交付） |
 | active_tools_change | D48 已备数据，落条目随会话树集成 |
 | compaction / branch_summary | G3（D69-D70） |
-| SQLite 后端 | D62-D63（实现同一 SessionRepository 契约） |
-
-版本号升级时必须提供迁移函数与夹具测试（对照 PI 的 v1→v2→v3 迁移故事，
-在 D63 迁移课里实操）。
+| SQLite 后端 | D62（实现同一 SessionRepository 契约） |

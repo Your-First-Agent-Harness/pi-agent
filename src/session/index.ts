@@ -7,3 +7,4 @@ export * from "./memory-repository.ts";
 export * from "./jsonl-repository.ts";
 export * from "./search.ts";
 export * from "./recovery.ts";
+export * from "./migrations.ts";

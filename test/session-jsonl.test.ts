@@ -54,7 +54,7 @@ describe("JSONL session repository (D55)", () => {
     expect(first.parentId).toBeNull();
     expect(second.parentId).toBe(first.id);
     expect(store.content?.split("\n")[0]).toContain('"type":"session"');
-    expect(store.content?.split("\n")[0]).toContain('"version":1');
+    expect(store.content?.split("\n")[0]).toContain('"version":3');
     expect(repo.length).toBe(2);
   });
 
@@ -88,10 +88,10 @@ describe("JSONL session repository (D55)", () => {
 
   it("rejects malformed headers with precise reasons", () => {
     const cases: Array<[string, string]> = [
-      ['{"type":"other","version":1,"id":"s","timestamp":"t","cwd":"/w"}', "session header"],
+      ['{"type":"other","version":3,"id":"s","timestamp":"t","cwd":"/w"}', "session header"],
       ['{"type":"session","version":99,"id":"s","timestamp":"t","cwd":"/w"}', "unsupported session version"],
-      ['{"type":"session","version":1,"id":"","timestamp":"t","cwd":"/w"}', "missing id"],
-      ['{"type":"session","version":1,"id":"s","timestamp":"t","cwd":""}', "missing cwd"],
+      ['{"type":"session","version":3,"id":"","timestamp":"t","cwd":"/w"}', "missing id"],
+      ['{"type":"session","version":3,"id":"s","timestamp":"t","cwd":""}', "missing cwd"],
     ];
     for (const [text, expected] of cases) {
       try {
@@ -107,7 +107,7 @@ describe("JSONL session repository (D55)", () => {
   });
 
   it("reports the exact line of a corrupted or blank entry", () => {
-    const header = '{"type":"session","version":1,"id":"s","timestamp":"t","cwd":"/w"}';
+    const header = '{"type":"session","version":3,"id":"s","timestamp":"t","cwd":"/w"}';
     const good = '{"type":"message","id":"e1","parentId":null,"timestamp":"t","message":{"role":"user"}}';
 
     const corrupted = `${header}\n${good}\n{not json`;

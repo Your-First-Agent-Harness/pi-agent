@@ -13,7 +13,11 @@
 
 import type { AgentMessage } from "../agent/types.ts";
 
-export const SESSION_FORMAT_VERSION = 1;
+/**
+ * 当前格式版本。v1 线性、v2 树、v3 角色改名的演进见 migrations.ts；
+ * 教学版直接以 v3（树 + custom 角色）作为落盘格式。
+ */
+export const SESSION_FORMAT_VERSION = 3;
 
 export interface SessionHeader {
   type: "session";
