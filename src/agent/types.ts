@@ -8,6 +8,7 @@
  */
 
 import type { Message } from "../ai/types.ts";
+import type { ToolSchema } from "./tool-schema.ts";
 
 /** UI/应用专属消息，永不发送给 LLM；kind 标识具体业务类型。 */
 export interface CustomMessage {
@@ -28,9 +29,10 @@ export function isCustomMessage(message: AgentMessage): message is CustomMessage
   return message.role === "custom";
 }
 
-/** Agent 工具的最小形状；schema 校验在 D21 补齐。 */
+/** Agent 工具契约；parameters 缺省时不做 schema 校验（仅名称查找）。 */
 export interface AgentTool {
   name: string;
   description: string;
+  parameters?: ToolSchema;
   execute(args: Record<string, unknown>): Promise<string>;
 }
