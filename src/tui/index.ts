@@ -6,3 +6,8 @@ export * from "./component.ts";
 export * from "./renderer.ts";
 export * from "./tui.ts";
 export * from "./diff-renderer.ts";
+export * from "./undo-stack.ts";
+export * from "./editor.ts";
+export * from "./components/scroll-view.ts";
+export * from "./components/loader.ts";
+export * from "./components/markdown.ts";

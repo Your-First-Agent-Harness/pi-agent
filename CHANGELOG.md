@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- D79 组件库与 Editor：UndoStack clone-on-push 通用撤销栈；ScrollView（Viewport
+  窗口 + 上下滚动指示列）、Loader（无定时器、外部 tick 驱动的确定性帧）、Markdown
+  简化渲染（标题/列表/加粗/行内代码，未知语法降级纯文本）；Editor 多行缓冲、码点级
+  光标、回车拆行、退格合并、方向键钳制、ctrl+z/ctrl+y 撤销重做（新编辑清空 redo）；
+  11 项测试，总测试数 411
 - D78 差分渲染与 CSI 2026（`tui/diff-renderer.ts`）：行级 diff 只发变化行
   （光标定位 + 清到行尾，帧变短补清屏行）、零变化帧输出零字节、首帧/forceRedraw
   全量路径、CSI ?2026h/l 同步输出包裹防撕裂；Viewport 应用自持滚动（偏移钳制、
