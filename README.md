@@ -6,9 +6,9 @@
 
 ## 当前状态
 
-- **路线进度**：D10 / 100（W2 复盘完成）
-- **工程基线**：TypeScript strict + ESLint + Vitest，`npm run check` 全绿，当前 112 项测试，语句覆盖率 97.9%
-- **已落地能力**：配置与日志、PI 兼容消息类型、faux provider、ModelRegistry、OpenAI 兼容 Provider（非流式 + SSE 流式 + 工具调用增量）、EventStream、SSE 解析器、零依赖 partial JSON
+- **路线进度**：D25 / 100，**G1 v0.1.0 已发布**
+- **工程基线**：TypeScript strict + ESLint + Vitest，`npm run check` 全绿，当前 167 项测试，语句覆盖率 97.9%，运行时依赖 0
+- **已落地能力**：模型层（faux/OpenAI 兼容/SSE/partial JSON）、事件驱动 Agent Loop、工具 schema 校验、错误回喂、取消超时、并行/顺序执行；`npm run accept:g1` 离线验收通过
 - **关卡路线**：G1 v0.1.0（D25）→ G2 v0.2.0（D53）→ G3 v0.3.0（D74）→ G4 v0.4.0（D88）→ G5 v1.0.0（D100）
 
 ## 项目能力概览（括号内为计划落地天数）

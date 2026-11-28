@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-28（D25，G1 关卡）
+
+### Added
+
+- G1 验收脚本 `scripts/d025-g1-acceptance.ts`（`npm run accept:g1`，退出码 0）
+- release note：`docs/releases/v0.1.0.md`
+- 模型层：faux、OpenAI 兼容 complete/stream、SSE、partial JSON、ModelRegistry、ProviderError
+- Agent 运行时：agentLoop/agentLoopContinue、10 事件、ToolSchema、错误回喂、
+  双护栏（maxTurns/maxToolErrors）、AbortSignal 超时、并行/顺序执行
+- 167 项测试全绿，运行时依赖 0
+
+## [0.0.x] 早期迭代
+
 ### Added
 
 - D10 复盘：9 项边界测试（unicode 转义、false 字面量、flush 多行、retry 字段、
