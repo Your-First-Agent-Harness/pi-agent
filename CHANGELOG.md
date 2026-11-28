@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+- D85 消息 schema 与 Client/Server 增量解码器（`src/protocol/schemas.ts`、
+  `codec.ts`）：零依赖手写严格校验器（对照 PI 的 TypeBox 取舍：strict object、
+  固定键集合、标签联合逐支校验、字段路径错误），覆盖 hello/envelope/event、
+  9 条命令与精简 snapshot 词汇（D86 扩充）；ProtocolValidationError 只带路径
+  与原因、不持有脏载荷，底层错误消息 500 字符封顶；编码路径先校验后 CBOR 再
+  成帧；解码器内置握手顺序状态机——client 首帧必须 hello 且禁止二次 hello，
+  server 首帧必须 hello/hello_error（hello_error 即终态），失败锁死拒绝继续
+  吃字节；21 项测试覆盖未知属性/坏 CBOR/trailing data/握手违规，总测试数 524
 - D84 CBOR 解码器与 uint32-be 长度帧（`src/protocol/cbor/decoder.ts`、
   `src/protocol/framing.ts`）：严格子集解码器支持 major 0–5 定长项与
   false/true/null/float64，拒绝 tag、indefinite-length/break、重复 map 键、
