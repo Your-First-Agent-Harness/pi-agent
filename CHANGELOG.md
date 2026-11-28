@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- D72 prompt templates 与 system prompt 组装（`context/system-prompt.ts`）：
+  `{{var}}` 模板替换，缺变量一次性报全的 TemplateError（拒绝静默置空）、技能段过滤
+  disableModelInvocation、工具段按需注入（空集不输出空标题）、SystemPromptProvider 回调
+  可包装或整体替换默认组装；prepareTurn 在 turn 相位内组装，缺变量/provider 抛错均在
+  turn 工作开始前失败并由 finally 复位 idle，忙相位 busy 拒绝；13 项测试，总测试数 365
 - D71 skills 资源加载（`context/skills.ts` + node 适配器）：技能即带元数据的提示资源；
   零依赖手写 frontmatter 子集解析（key: value/布尔/引号，坏 fence 与不支持语法结构化报错）、
   SKILL.md 目录约定与根级 .md 扫描、多来源去重（先到先得，影子来源落 duplicate_skill 诊断）、
