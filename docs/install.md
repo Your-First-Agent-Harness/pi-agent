@@ -46,6 +46,7 @@ npm install --ignore-scripts
 npm run check              # 246 项测试在包内必须同样全绿
 npm run accept:g1          # G1 验收脚本退出码 0
 npm run accept:g2          # G2 联验脚本退出码 0
+npm run accept:g3          # G3 长任务 benchmark 与能力矩阵退出码 0
 ```
 
 tarball 内容由 package.json 的 `files` 白名单控制：`src/`、`test/`、
