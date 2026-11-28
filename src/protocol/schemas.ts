@@ -398,6 +398,14 @@ export type CommandResult =
   | { command: "detach"; sessionId: string }
   | { command: "create" | "attach" | "prompt" | "steer" | "abort" | "set_model" | "set_thinking"; session: SessionSnapshot };
 
+export type ResultForCommand<T extends Command> =
+  T extends { command: "list" } ? { command: "list"; sessions: SessionSummary[] } :
+  T extends { command: "detach" } ? { command: "detach"; sessionId: string } :
+  T extends { command: "create" | "attach" | "prompt" | "steer" | "abort" | "set_model" | "set_thinking" }
+    ? { command: T["command"]; session: SessionSnapshot }
+    : never;
+
+
 const commandResultValidator: Validator = (value, path) => {
   if (!isPlainObject(value) || typeof value.command !== "string") {
     fail(path, "expected a command result with a string command tag");
