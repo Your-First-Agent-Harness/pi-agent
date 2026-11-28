@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   AltScreenRenderer,
   Box,
+  DiffRenderer,
   HStack,
   MainScreenRenderer,
   Text,
@@ -29,16 +30,23 @@ function buildTree(): TuiComponent {
 
 class FakeStream implements TerminalStream {
   isTTY = true;
+  columns = 20;
+  rows = 10;
   rawMode: boolean | null = null;
   readonly written: string[] = [];
   private listener: ((chunk: string | Buffer) => void) | null = null;
+  private resizeListener: (() => void) | null = null;
 
   setRawMode(enable: boolean): void {
     this.rawMode = enable;
   }
 
-  on(_event: "data", listener: (chunk: string | Buffer) => void): void {
-    this.listener = listener;
+  on(event: "data" | "resize", listener: (chunk?: string | Buffer) => void): void {
+    if (event === "data") {
+      this.listener = listener;
+    } else if (event === "resize") {
+      this.resizeListener = listener;
+    }
   }
 
   write(data: string): void {
@@ -47,6 +55,12 @@ class FakeStream implements TerminalStream {
 
   emit(chunk: string): void {
     this.listener?.(chunk);
+  }
+
+  resize(columns: number, rows: number): void {
+    this.columns = columns;
+    this.rows = rows;
+    this.resizeListener?.();
   }
 }
 
@@ -168,6 +182,34 @@ describe("TUI focus, overlay and input routing (D77)", () => {
     expect(tui.isMounted).toBe(false);
     expect(stdin.rawMode).toBe(false);
     expect(stdout.written).toContain("\x1b[?2004l");
+  });
+
+  it("D80: resize updates the context and forces a full redraw on the next frame", () => {
+    const root = new VStack("root");
+    root.addChild(new Text("base", "resize me"));
+    const { terminal, stdin } = makeTerminal();
+    const diff = new DiffRenderer();
+    const tui = new Tui(root, terminal, new MainScreenRenderer(), CTX, diff);
+
+    const first = tui.present();
+    expect(first.fullRedraw).toBe(true);
+    const second = tui.present();
+    expect(second.fullRedraw).toBe(false);
+    expect(second.output).toBe("");
+
+    const unbind = tui.bindResize();
+    stdin.resize(40, 12);
+    unbind();
+    expect(tui.renderContext).toEqual({ width: 40, height: 12 });
+    const afterResize = tui.present();
+    expect(afterResize.fullRedraw).toBe(true);
+  });
+
+  it("D80: reports terminal size with default fallback", () => {
+    const { terminal, stdin } = makeTerminal();
+    expect(terminal.size).toEqual({ columns: 20, rows: 10 });
+    stdin.resize(100, 40);
+    expect(terminal.size).toEqual({ columns: 100, rows: 40 });
   });
 
   it("unmount is idempotent", () => {
