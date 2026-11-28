@@ -10,9 +10,15 @@
  * partial JSON 工具调用是 D9，usage/成本核算是 D64。
  */
 
+import {
+  type AssistantMessageEvent,
+  AssistantMessageEventStream,
+} from "./assistant-stream.ts";
 import { ProviderError, excerptBody } from "./errors.ts";
+import { EventStream } from "./event-stream.ts";
 import type { CompleteOptions, Provider } from "./faux.ts";
 import type { Model } from "./model.ts";
+import { SseParser, isDoneSentinel } from "./sse.ts";
 import {
   type AssistantMessage,
   type Message,
@@ -50,6 +56,29 @@ interface WireCompletionResponse {
       tool_calls?: WireToolCall[];
     };
   }>;
+}
+
+interface WireStreamChunk {
+  choices?: Array<{
+    finish_reason?: string | null;
+    delta?: {
+      content?: string | null;
+    };
+  }>;
+}
+
+/** 在 complete() 之上支持 SSE 流式的 Provider 形态（D9 补工具调用增量）。 */
+export interface StreamingProvider extends Provider {
+  stream(
+    messages: Message[],
+    options?: CompleteOptions,
+  ): EventStream<AssistantMessageEvent, AssistantMessage>;
+}
+
+interface PreparedRequest {
+  url: string;
+  init: RequestInit;
+  signal: AbortSignal;
 }
 
 const DEFAULT_TIMEOUT_MS = 60_000;
@@ -189,7 +218,7 @@ export interface OpenAICompatibleProviderOptions {
   fetchImpl?: typeof fetch;
 }
 
-export class OpenAICompatibleProvider implements Provider {
+export class OpenAICompatibleProvider implements StreamingProvider {
   readonly name: string;
 
   private readonly model: Model;
@@ -211,50 +240,166 @@ export class OpenAICompatibleProvider implements Provider {
   }
 
   async complete(messages: Message[], options?: CompleteOptions): Promise<AssistantMessage> {
-    const externalSignal = options?.signal;
-    const timeoutSignal = AbortSignal.timeout(this.timeoutMs);
-    const signal = externalSignal
-      ? AbortSignal.any([externalSignal, timeoutSignal])
-      : timeoutSignal;
-
-    const url = `${this.model.baseUrl.replace(/\/+$/, "")}/chat/completions`;
-    const body = JSON.stringify({
-      model: this.model.id,
-      messages: toOpenAIMessages(messages),
-      stream: false,
-    });
+    const prepared = this.prepareRequest(messages, false, options);
 
     let response: Response;
     try {
-      response = await this.fetchImpl(url, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          authorization: `Bearer ${this.apiKey}`,
-        },
-        body,
-        signal,
-      });
+      response = await this.fetchImpl(prepared.url, prepared.init);
     } catch (error) {
-      // 取消/超时：直接抛出信号携带的原始原因，调用方按 AbortError/TimeoutError 识别
-      if (signal.aborted) {
-        throw signal.reason instanceof Error ? signal.reason : new Error("Request aborted");
-      }
-      throw new ProviderError(
-        `Network error calling provider "${this.name}" at ${url}`,
-        { cause: error },
-      );
+      throw this.wrapFetchError(error, prepared.signal, prepared.url);
     }
 
     if (!response.ok) {
-      const bodyText = await response.text().catch(() => "");
-      throw new ProviderError(
-        `Provider "${this.name}" returned HTTP ${response.status}`,
-        { httpStatus: response.status, bodyExcerpt: excerptBody(bodyText) },
-      );
+      throw await this.toHttpError(response);
     }
 
     const raw: unknown = await response.json();
     return parseCompletionResponse(raw, Date.now());
+  }
+
+  /**
+   * SSE 流式接口：立即返回事件流，后台读取响应体并逐块推送 text_delta，
+   * 终态推送 done；任何错误经 fail() 传播，result() 会 reject。
+   */
+  stream(
+    messages: Message[],
+    options?: CompleteOptions,
+  ): EventStream<AssistantMessageEvent, AssistantMessage> {
+    const stream = new AssistantMessageEventStream();
+    void this.runStream(messages, options, stream).catch((error: unknown) => {
+      stream.fail(error instanceof Error ? error : new Error(String(error)));
+    });
+    return stream;
+  }
+
+  private async runStream(
+    messages: Message[],
+    options: CompleteOptions | undefined,
+    stream: AssistantMessageEventStream,
+  ): Promise<void> {
+    const prepared = this.prepareRequest(messages, true, options);
+
+    let response: Response;
+    try {
+      response = await this.fetchImpl(prepared.url, prepared.init);
+    } catch (error) {
+      throw this.wrapFetchError(error, prepared.signal, prepared.url);
+    }
+
+    if (!response.ok) {
+      throw await this.toHttpError(response);
+    }
+    if (!response.body) {
+      throw new ProviderError("Streaming response has no readable body");
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    const parser = new SseParser();
+    let text = "";
+    let finishReason: string | null = null;
+
+    const consume = (chunk: string): void => {
+      for (const event of parser.push(chunk)) {
+        if (isDoneSentinel(event.data)) {
+          continue;
+        }
+        const parsed = this.parseStreamChunk(event.data);
+        const choice = parsed.choices?.[0];
+        const delta = choice?.delta?.content;
+        if (typeof delta === "string" && delta.length > 0) {
+          text += delta;
+          stream.push({ type: "text_delta", delta });
+        }
+        if (typeof choice?.finish_reason === "string") {
+          finishReason = choice.finish_reason;
+        }
+      }
+    };
+
+    try {
+      while (true) {
+        const read: { done: boolean; value: Uint8Array | undefined } =
+          await reader.read();
+        if (read.done || read.value === undefined) {
+          break;
+        }
+        consume(decoder.decode(read.value, { stream: true }));
+      }
+      consume(decoder.decode());
+      for (const event of parser.flush()) {
+        if (!isDoneSentinel(event.data)) {
+          const parsed = this.parseStreamChunk(event.data);
+          const fr = parsed.choices?.[0]?.finish_reason;
+          if (typeof fr === "string") {
+            finishReason = fr;
+          }
+        }
+      }
+    } finally {
+      reader.releaseLock();
+    }
+
+    stream.push({
+      type: "done",
+      message: {
+        role: "assistant",
+        content: text.length > 0 ? [textBlock(text)] : [],
+        stopReason: mapFinishReason(finishReason),
+        timestamp: Date.now(),
+      },
+    });
+  }
+
+  private parseStreamChunk(data: string): WireStreamChunk {
+    try {
+      return JSON.parse(data) as WireStreamChunk;
+    } catch (error) {
+      throw new ProviderError("Malformed SSE chunk: invalid JSON payload", { cause: error });
+    }
+  }
+
+  private prepareRequest(
+    messages: Message[],
+    stream: boolean,
+    options: CompleteOptions | undefined,
+  ): PreparedRequest {
+    const timeoutSignal = AbortSignal.timeout(this.timeoutMs);
+    const signal = options?.signal
+      ? AbortSignal.any([options.signal, timeoutSignal])
+      : timeoutSignal;
+    const url = `${this.model.baseUrl.replace(/\/+$/, "")}/chat/completions`;
+    const init: RequestInit = {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${this.apiKey}`,
+      },
+      body: JSON.stringify({
+        model: this.model.id,
+        messages: toOpenAIMessages(messages),
+        stream,
+      }),
+      signal,
+    };
+    return { url, init, signal };
+  }
+
+  private wrapFetchError(error: unknown, signal: AbortSignal, url: string): Error {
+    if (signal.aborted) {
+      return signal.reason instanceof Error ? signal.reason : new Error("Request aborted");
+    }
+    return new ProviderError(
+      `Network error calling provider "${this.name}" at ${url}`,
+      { cause: error },
+    );
+  }
+
+  private async toHttpError(response: Response): Promise<ProviderError> {
+    const bodyText = await response.text().catch(() => "");
+    return new ProviderError(
+      `Provider "${this.name}" returned HTTP ${response.status}`,
+      { httpStatus: response.status, bodyExcerpt: excerptBody(bodyText) },
+    );
   }
 }
