@@ -30,6 +30,9 @@ release note（`docs/releases/`）、离线可跑的确定性测试。真实模�
 - `Agent` 类：subscribe、prompt、continue、abort、steering/follow-up 队列
 - `AgentHarness`：phase 状态机、turn snapshot、save point、before/afterToolCall 钩子
 - JSONL 会话落盘，杀进程重开后能从最后一个 leaf 恢复
+  - 分期说明（D52 记录）：v0.2.0（D53）交付落盘侧——save point 的 append-only JSONL
+    持久化已在 `accept:g2` 中断言；恢复侧（session entry、parentId/leaf、SIGKILL 恢复）
+    按课程排在 D55–D59，完成后回填本脚本的 leaf 恢复断言
 
 **质量门槛**：失败路径矩阵测试（取消、工具抛错、连续非法参数、磁盘写失败）全部通过。
 
