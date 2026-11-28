@@ -7,3 +7,6 @@ export * from "./core/config.ts";
 export * from "./core/logger.ts";
 export * from "./ai/types.ts";
 export * from "./ai/faux.ts";
+export * from "./ai/model.ts";
+export * from "./ai/registry.ts";
+export * from "./ai/catalog.ts";
