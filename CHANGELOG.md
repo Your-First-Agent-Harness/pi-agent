@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+- D81 Demo 日：`npm run demo:d081` headless 交互式 mini-pi（10 项断言，退出码 0），
+  四幕覆盖键入问题、Tab 路径补全回填、faux 回复分块「流式」逐帧揭示、工具调用折叠/展开；
+  配套 `tui/autocomplete.ts`（精确 > 前缀 > 子序列模糊打分、CompletionModel 循环选择）
+  与 `ToolCallView` 折叠组件；8 项测试，总测试数 421
 - D80 复盘日：终端 resize 处理（Terminal 尺寸读取 + resize 事件、Tui.handleResize
   更新上下文并作废差分缓存、下一帧强制全量重绘，bindResize 可注销）；键位文档
   `docs/keybindings.md`（KeyId 格式、默认 action 表、Editor/ScrollView 按键、

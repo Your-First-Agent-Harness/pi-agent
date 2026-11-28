@@ -11,3 +11,5 @@ export * from "./editor.ts";
 export * from "./components/scroll-view.ts";
 export * from "./components/loader.ts";
 export * from "./components/markdown.ts";
+export * from "./components/tool-call-view.ts";
+export * from "./autocomplete.ts";
