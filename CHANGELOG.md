@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- D77 TUI 接口与双渲染器（`tui/component.ts`、`renderer.ts`、`tui.ts`）：Text/VStack/
+  HStack/Box 组件契约（行缓冲渲染、列宽裁剪、权重分栏）；MainScreen 与 AltScreen
+  两渲染器共享 renderLines，同一组件树的 inner buffer 快照逐字节一致，差异仅在
+  1049 备用屏外壳；Tui 容器支持 addChild/focus 唯一焦点/overlay 栈/输入焦点路由与冒泡，
+  withSession 异常时保证终端退出 raw mode；8 项测试，总测试数 389
 - D76 TUI 输入层（`src/tui/`）：parseKeypress 翻译控制键/CSI/SS3 方向键/Alt 组合/
   UTF-8 可打印字符（未知序列显式 unknown）；StdinBuffer 跨 chunk 拼装残缺转义序列、
   bracketed paste 状态机（粘贴内容跨 chunk 不产生按键事件，定时器可注入）；
