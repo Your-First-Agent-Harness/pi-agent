@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+- D78 差分渲染与 CSI 2026（`tui/diff-renderer.ts`）：行级 diff 只发变化行
+  （光标定位 + 清到行尾，帧变短补清屏行）、零变化帧输出零字节、首帧/forceRedraw
+  全量路径、CSI ?2026h/l 同步输出包裹防撕裂；Viewport 应用自持滚动（偏移钳制、
+  到底回跳、内容收缩重钳）；11 项测试覆盖输出字节最小化与强制重绘，总测试数 400
 - D77 TUI 接口与双渲染器（`tui/component.ts`、`renderer.ts`、`tui.ts`）：Text/VStack/
   HStack/Box 组件契约（行缓冲渲染、列宽裁剪、权重分栏）；MainScreen 与 AltScreen
   两渲染器共享 renderLines，同一组件树的 inner buffer 快照逐字节一致，差异仅在
