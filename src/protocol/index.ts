@@ -1,7 +1,9 @@
 /**
  * D83–D89：pi-protocol 教学实现的桶导出。
- * CBOR 子集编解码（D83/D84）、长度帧（D84）、消息 schema（D85）、
+ * CBOR 子集编解码（D83/D84）、长度帧（D84）、消息 schema 与增量解码器（D85）、
  * RPC server/client（D86/D87）陆续挂到这里。
  */
 export * from "./cbor/index.ts";
 export * from "./framing.ts";
+export * from "./schemas.ts";
+export * from "./codec.ts";
