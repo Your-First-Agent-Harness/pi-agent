@@ -17,7 +17,7 @@ export type HarnessPhase = "idle" | "turn" | "compaction" | "retry";
 
 export type ActivePhase = Exclude<HarnessPhase, "idle">;
 
-export type HarnessErrorCode = "busy" | "invalid_state";
+export type HarnessErrorCode = "busy" | "invalid_state" | "invalid_argument";
 
 export class HarnessError extends Error {
   readonly code: HarnessErrorCode;

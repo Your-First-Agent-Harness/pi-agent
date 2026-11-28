@@ -35,6 +35,9 @@
   演示工具执行中插话与安全点注入；总测试数 238
 - D47 公开课 #6 `docs/course/06-harness-lifecycle.md`：四层防线（相位机/快照/
   钩子/save point）、重入安全的死锁写法 vs 入队正确写法、三道作业
+- D48 ToolRegistry 工具白名单（`harness/tool-registry.ts`）：重名/未知名/重复激活
+  拒绝且失败不改状态、按名即时解析、每会话实例隔离、active 变更产出
+  active_tools_change 持久化条目；HarnessErrorCode 扩 invalid_argument；总测试数 243
 - 周志 W5/W6、反馈归档机制（D26）、多工具协作 demo（D32）
 - 测试：167 项（D25）→ 205 项（D38），32 个测试文件，全绿，运行时依赖保持 0
 
