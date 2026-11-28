@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- D54 公开课 #7 `docs/course/07-session-tree-preview.md`：会话树预习（条目联合、
+  parentId 链、leaf 即 checkpoint、SIGKILL 恢复推演）；反馈收件箱扩至 5 条并重新归档
+
 ## [0.2.0] - 2027-01-14（D53，G2 关卡）
 
 发布说明见 `docs/releases/v0.2.0.md`。范围偏差：G2 的 leaf 恢复侧按课程排在 D55–D59，
