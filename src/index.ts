@@ -10,3 +10,5 @@ export * from "./ai/faux.ts";
 export * from "./ai/model.ts";
 export * from "./ai/registry.ts";
 export * from "./ai/catalog.ts";
+export * from "./ai/errors.ts";
+export * from "./ai/openai-compatible.ts";
