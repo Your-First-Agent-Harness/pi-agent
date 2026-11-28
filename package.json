@@ -1,6 +1,6 @@
 {
   "name": "pi-agent",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "100 天从零实现一个 PI 风格编码 Agent：模型层、Agent Loop、Harness、会话树、压缩、TUI、协议与扩展。",

@@ -2,9 +2,14 @@
 
 本文件记录教学项目自身的版本变化。每天的细节在对应 `Dxxx` 分支 README 与任务卡中。
 
-## [Unreleased]（D26–D38，通向 G2 v0.2.0）
+## [Unreleased]
 
-### Added
+## [0.2.0] - 2027-01-14（D53，G2 关卡）
+
+发布说明见 `docs/releases/v0.2.0.md`。范围偏差：G2 的 leaf 恢复侧按课程排在 D55–D59，
+本版本交付 save point 的 append-only JSONL 落盘侧，恢复断言后续回填。
+
+### Added（D26–D53 摘要）
 
 - 工具层：Result<T,E> 错误模型、ExecutionEnv/NodeExecutionEnv（D27–D28）、
   read/write 工具与 path-guard 越界/保护文件拦截（D29–D30）、ADR-002 能力层 Result/编排层 throw（D31）
