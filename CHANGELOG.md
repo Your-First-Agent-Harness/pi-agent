@@ -25,6 +25,9 @@
 - D43 save point 与待落盘会话写（`session-write-queue.ts`）：忙时写入队、save point
   按序 flush（agent 消息先于 pending 写）、persister 失败保队列可重试、abort 不丢写；
   persistThenEmit 保证 message_end 先持久化后通知；总测试数 222
+- D44 工具钩子（`agent/tool-hooks.ts`）：beforeToolCall 可 block（不触 execute，reason
+  回喂）或改写 args；afterToolCall 补丁 content/isError/terminate；钩子抛错归一化 isError；
+  terminate 仅在整批一致时提前停止；总测试数 229
 - 周志 W5/W6、反馈归档机制（D26）、多工具协作 demo（D32）
 - 测试：167 项（D25）→ 205 项（D38），32 个测试文件，全绿，运行时依赖保持 0
 

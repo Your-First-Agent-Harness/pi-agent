@@ -7,15 +7,23 @@
  */
 
 import { EventStream } from "../ai/event-stream.ts";
-import type {
-  AssistantMessage,
-  Message,
-  ToolCall,
-  ToolResultMessage,
+import {
+  toolResultMessage,
+  type AssistantMessage,
+  type Message,
+  type ToolCall,
 } from "../ai/types.ts";
 import { convertToLlm } from "./convert.ts";
 import type { AgentEvent } from "./events.ts";
 import { executeToolCall } from "./tool-execution.ts";
+import {
+  applyAfterPatch,
+  hookFailureMessage,
+  shouldTerminateToolBatch,
+  type AfterToolCallHook,
+  type BeforeToolCallHook,
+  type FinalizedToolCall,
+} from "./tool-hooks.ts";
 import type {
   AgentContext,
   AgentMessage,
@@ -37,6 +45,10 @@ export interface AgentLoopConfig {
   maxToolErrors?: number;
   /** 全局工具执行模式；默认 parallel，任一批含顺序工具时自动降级。 */
   toolExecution?: ToolExecutionMode;
+  /** D44：执行前钩子，可 block 或改写 args。 */
+  beforeToolCall?: BeforeToolCallHook;
+  /** D44：执行后钩子，可补丁 content/isError/terminate。 */
+  afterToolCall?: AfterToolCallHook;
 }
 
 const DEFAULT_MAX_TURNS = 10;
@@ -106,18 +118,22 @@ async function runLoop(
       break;
     }
 
-    const toolResults = await executeBatch(
+    const finalized = await executeBatch(
       toolCalls,
       tools,
-      config.toolExecution ?? "parallel",
+      config,
       stream,
       signal,
     );
+    const toolResults = finalized.map((entry) => entry.result);
     for (const result of toolResults) {
       messages.push(result);
       newMessages.push(result);
     }
     stream.push({ type: "turn_end", message: assistant, toolResults });
+
+    // D44：整批一致 terminate 时不再发起下一轮模型请求，循环在本批后收尾
+    const batchTerminates = shouldTerminateToolBatch(finalized);
 
     // 整批都是错误结果记一次连续错误；任一批里有成功结果则计数清零，
     // 给模型「看错误 → 自我修正」的机会
@@ -135,6 +151,9 @@ async function runLoop(
     if (turn >= maxTurns) {
       throw new Error(`Agent loop exceeded max turns (${maxTurns})`);
     }
+    if (batchTerminates) {
+      break;
+    }
     stream.push({ type: "turn_start" });
   }
 
@@ -150,34 +169,107 @@ async function runLoop(
 async function executeBatch(
   calls: ToolCall[],
   tools: AgentTool[],
-  configuredMode: ToolExecutionMode,
+  config: AgentLoopConfig,
   stream: EventStream<AgentEvent, AgentMessage[]>,
   signal: AbortSignal | undefined,
-): Promise<ToolResultMessage[]> {
+): Promise<FinalizedToolCall[]> {
   const byName = new Map(tools.map((tool) => [tool.name, tool]));
+  const configuredMode = config.toolExecution ?? "parallel";
   const requiresSequential =
     configuredMode === "sequential" ||
     calls.some((call) => byName.get(call.name)?.executionMode === "sequential");
 
-  const runOne = async (call: ToolCall): Promise<ToolResultMessage> => {
+  const runOne = async (call: ToolCall): Promise<FinalizedToolCall> => {
     signal?.throwIfAborted();
+    let args = call.arguments;
+
+    // before 钩子：block 直接生成 isError 结果，不触碰工具；args 改写对执行与事件可见
+    if (config.beforeToolCall) {
+      try {
+        const outcome = await config.beforeToolCall(
+          { toolCallId: call.id, toolName: call.name, args },
+          signal,
+        );
+        if (outcome?.block) {
+          const blocked = toolResultMessage(
+            call.id,
+            call.name,
+            outcome.reason || "Tool execution was blocked",
+            true,
+          );
+          stream.push({
+            type: "tool_execution_start",
+            toolCallId: call.id,
+            toolName: call.name,
+            args,
+          });
+          stream.push({ type: "tool_execution_end", toolCallId: call.id, result: blocked });
+          return { result: blocked, terminate: false };
+        }
+        if (outcome?.args) {
+          args = outcome.args;
+        }
+      } catch (error) {
+        const failed = toolResultMessage(
+          call.id,
+          call.name,
+          hookFailureMessage("beforeToolCall", error),
+          true,
+        );
+        stream.push({
+          type: "tool_execution_start",
+          toolCallId: call.id,
+          toolName: call.name,
+          args,
+        });
+        stream.push({ type: "tool_execution_end", toolCallId: call.id, result: failed });
+        return { result: failed, terminate: false };
+      }
+    }
+
+    const effectiveCall: ToolCall = { ...call, arguments: args };
     stream.push({
       type: "tool_execution_start",
       toolCallId: call.id,
       toolName: call.name,
-      args: call.arguments,
+      args,
     });
-    const result = await executeToolCall(call, tools, signal);
+    const executed = await executeToolCall(effectiveCall, tools, signal);
+
+    // after 钩子：补丁合并；抛错归一化为 isError 结果回喂
+    let result = executed;
+    let terminate = false;
+    if (config.afterToolCall) {
+      try {
+        const patch = await config.afterToolCall(
+          { toolCallId: call.id, toolName: call.name, args, result: executed },
+          signal,
+        );
+        if (patch) {
+          result = applyAfterPatch(executed, patch);
+          terminate = patch.terminate ?? false;
+        }
+      } catch (error) {
+        result = toolResultMessage(
+          call.id,
+          call.name,
+          hookFailureMessage("afterToolCall", error),
+          true,
+        );
+        terminate = false;
+      }
+    }
+
     stream.push({
       type: "tool_execution_end",
       toolCallId: call.id,
       result,
     });
-    return result;
+    return { result, terminate };
   };
 
   if (requiresSequential) {
-    const results: ToolResultMessage[] = [];
+    const results: FinalizedToolCall[] = [];
     for (const call of calls) {
       results.push(await runOne(call));
     }
