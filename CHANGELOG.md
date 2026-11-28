@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- D71 skills 资源加载（`context/skills.ts` + node 适配器）：技能即带元数据的提示资源；
+  零依赖手写 frontmatter 子集解析（key: value/布尔/引号，坏 fence 与不支持语法结构化报错）、
+  SKILL.md 目录约定与根级 .md 扫描、多来源去重（先到先得，影子来源落 duplicate_skill 诊断）、
+  provenance source 标签随技能保留；SkillRegistry 热加载 + snapshotSkills 浅拷贝快照，
+  在途轮次用旧集、下一轮见新集；坏元数据/读失败均为 warning 诊断不中断扫描；11 项测试，总测试数 352
 - D70 branch summarization（`context/branch-summary.ts`）：toolCall 累计文件操作
   （read/write/edit 路径去重，bash 不计）、最近公共祖先切分旧分支独有消息、
   BranchSummaryEntry 持久化结构化摘要与文件清单（模型摘要后确定性追加，不依赖模型自觉）、
