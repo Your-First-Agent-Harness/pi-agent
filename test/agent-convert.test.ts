@@ -34,7 +34,7 @@ describe("convertToLlm", () => {
 
     const llmMessages = convertToLlm(messages);
     expect(llmMessages).toHaveLength(2);
-    expect(llmMessages.every((message) => message.role !== "custom")).toBe(true);
+    expect(llmMessages.map((message) => message.role)).toEqual(["user", "assistant"]);
   });
 
   it("returns a new array and never mutates the input", () => {
