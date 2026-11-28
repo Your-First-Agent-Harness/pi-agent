@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- D75 公开课 #10 `docs/course/10-context-engineering.md`：预算→截断→压缩→
+  分支摘要→技能→system prompt 五道闸决策链（含「只改 LLM 所见、不删系统所记」
+  共性）、4 字符/token 启发式与阈值公式、100 轮 benchmark 压缩时点现场推演
+  （解释紧预算测试参数与生产默认值的量级差）、重复压缩的摘要链与答疑预案，三道作业
+
 ## [0.3.0] - 2027-01-31（D74，G3 关卡）
 
 发布说明见 `docs/releases/v0.3.0.md`。证据边界：benchmark 的 faux 摘要器只证明
