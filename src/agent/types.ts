@@ -29,10 +29,14 @@ export function isCustomMessage(message: AgentMessage): message is CustomMessage
   return message.role === "custom";
 }
 
+export type ToolExecutionMode = "parallel" | "sequential";
+
 /** Agent 工具契约；parameters 缺省时不做 schema 校验（仅名称查找）。 */
 export interface AgentTool {
   name: string;
   description: string;
   parameters?: ToolSchema;
+  /** 单个工具声明顺序执行时，整批工具调用降级为顺序（PI 同款规则）。 */
+  executionMode?: ToolExecutionMode;
   execute(args: Record<string, unknown>): Promise<string>;
 }
