@@ -53,6 +53,26 @@ describe("bash tool (D36)", () => {
     expect(onDisk).toContain("output truncated at");
   });
 
+  it("D65: truncates multibyte output without splitting a UTF-8 character", async () => {
+    // 6 万个汉字 = 180,000 字节，远超 100KB 上限
+    const output = await tool.execute({
+      command: `node -e "process.stdout.write('头' + '中'.repeat(60000) + '尾')"`,
+    });
+    expect(output).toContain("bytes truncated");
+    expect(output).not.toContain("�");
+    expect(output).toContain("头");
+    expect(output).toContain("尾");
+
+    const match = output.match(/spill reference: (.+)/);
+    expect(match?.[1]).toBeTruthy();
+    const onDisk = await readFile(match![1]!, "utf8");
+    // spill 保存完整输出且仍是合法 UTF-8（readFile 成功解码即证明）
+    expect(onDisk).toContain("头");
+    expect(onDisk).toContain("尾");
+    expect(onDisk).not.toContain("�");
+    expect([...onDisk].filter((char) => char === "中").length).toBe(60000);
+  });
+
   it("D50: timeout reaps the whole process group, not only the shell", async () => {
     // 子进程留在 shell 的进程组内（不 detached），组长被 SIGKILL 后它应一起消失
     await tool.execute({
