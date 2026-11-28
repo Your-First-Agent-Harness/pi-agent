@@ -6,8 +6,8 @@
 
 ## 当前状态
 
-- **路线进度**：D82 / 100，**G3 v0.3.0 已发布**（tag `v0.3.0`），W12 pi-tui 周收官，明日进入 W13 协议与 RPC
-- **工程基线**：TypeScript strict + ESLint + Vitest，`npm run check` 全绿，当前 421 项测试（57 个测试文件），运行时依赖 0
+- **路线进度**：D83 / 100，**G3 v0.3.0 已发布**（tag `v0.3.0`），W13 协议与 RPC 周开启，CBOR 编码器已落地
+- **工程基线**：TypeScript strict + ESLint + Vitest，`npm run check` 全绿，当前 454 项测试（58 个测试文件），运行时依赖 0
 - **已落地能力**：模型层（faux/OpenAI 兼容/SSE/partial JSON）、事件驱动 Agent Loop、工具 schema 校验、错误回喂、取消超时、并行/顺序执行；read/write/edit/bash 四工具（ExecutionEnv/ShellEnv 注入、路径保护、变更队列、spill、进程组回收）；有状态 Agent 门面（barrier 订阅、abort/waitForIdle）；Harness 四类状态、phase 状态机、save point、before/after 钩子、steering/follow-up、工具白名单；`npm run accept:g1` 与 `npm run accept:g2` 离线验收通过
 - **关卡路线**：G1 v0.1.0（D25 已发布）→ G2 v0.2.0（D53 已发布）→ G3 v0.3.0（D74 已发布）→ G4 v0.4.0（D88）→ G5 v1.0.0（D100）
 
@@ -42,7 +42,7 @@
 ### 终端、协议与产品化
 
 - 自研 TUI：raw mode、差分渲染、CSI 2026、组件与 Editor（D76–D82）
-- CBOR 子集、长度帧、schema 校验、RPC client/server（D83–D89）
+- CBOR 严格子集编码器已落地（D83，RFC 8949 向量验证）；长度帧、schema 校验、RPC client/server 推进中（D84–D89）
 - CLI 三模式、project trust、扩展系统、evals、发布审计（D90–D100）
 
 ## 100 天索引
@@ -158,7 +158,7 @@
 ```bash
 cd pi-agent
 npm install --ignore-scripts
-npm run check         # lint + typecheck + 421 项测试
+npm run check         # lint + typecheck + 454 项测试
 ```
 
 - 想跟课程：打开 `docs/curriculum/逐日任务卡-D1-D100.md`，从 D1 按天推进。分支规则：一个分支只对应一天——每天从最新 `main` 切 `Dxxx`，check 绿后 `--no-ff` 合并回 `main` 并保留分支，关卡日再打 tag；当天讲解见 `docs/daily/Dxxx-*.md`。
