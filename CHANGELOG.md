@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- D57 SessionRepository 契约（`session/repository.ts`）+ BaseSessionRepository 公共树逻辑、
+  InMemorySessionRepository 内存实现、JSONL 实现改为继承基类；describe.each 契约测试
+  双实现同行为，SQLite 后端（D62）可直接复用；总测试数 265
 - D56 会话树与分支导航：LeafEntry 持久化游标、setLeaf/forkFrom、entriesOnBranch 沿
   parentId 回溯（含悬空/环检测）、重开重建当前分支；修复「分叉后追加消息不持久化新 leaf」
   缺陷（回归测试捕获）；总测试数 257
