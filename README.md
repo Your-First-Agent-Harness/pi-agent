@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-- **路线进度**：D50 / 100，**G1 v0.1.0 已发布**，G2 联验脚本通过（`npm run accept:g2`），W8 冲刺 v0.2.0
+- **路线进度**：D51 / 100，**G1 v0.1.0 已发布**，G2 联验通过、tarball 隔离试装全绿，W8 冲刺 v0.2.0
 - **工程基线**：TypeScript strict + ESLint + Vitest，`npm run check` 全绿，当前 246 项测试（40 个测试文件），运行时依赖 0
 - **已落地能力**：模型层（faux/OpenAI 兼容/SSE/partial JSON）、事件驱动 Agent Loop、工具 schema 校验、错误回喂、取消超时、并行/顺序执行；read/write/edit/bash 四工具（ExecutionEnv/ShellEnv 注入、路径保护、变更队列、spill）；有状态 Agent 门面（barrier 订阅、abort/waitForIdle）；Harness 四类状态模型（活配置/轮次快照/会话/待落盘写）与 phase 状态机（busy 拒绝、typed error、finally 复位）；`npm run accept:g1` 离线验收通过
 - **关卡路线**：G1 v0.1.0（D25）→ G2 v0.2.0（D53）→ G3 v0.3.0（D74）→ G4 v0.4.0（D88）→ G5 v1.0.0（D100）
@@ -25,10 +25,13 @@
 
 ### 运行时 pi-agent-core
 
-- AgentMessage 与 LLM Message 分离、统一事件模型、agentLoop 多轮工具循环（D13–D16）
-- AbortSignal/超时、工具 schema 校验、错误回喂、并行/顺序执行（D20–D23）
-- Result<T,E>、ExecutionEnv、read/write/edit/bash 四工具（D27–D36）
-- Agent 类与 AgentHarness：phase 状态机、turn 快照、save point、hooks、steering/follow-up（D37–D47）
+- AgentMessage 与 LLM Message 分离、统一事件模型、agentLoop 多轮工具循环（D13–D16，已完成）
+- AbortSignal/超时、工具 schema 校验、错误回喂、并行/顺序执行（D20–D23，已完成）
+- Result<T,E>、ExecutionEnv、read/write/edit/bash 四工具（D27–D36，已完成；D50 加固进程组回收/spill 落盘/stderr 上限）
+- Agent 类与 AgentHarness：barrier 门面（D37）、四类状态与 turn 快照（D41）、
+  phase 状态机（D42）、save point 与待落盘写（D43）、before/afterToolCall 钩子（D44）、
+  steering/follow-up 队列（D46）、active tools 白名单（D48，已完成）
+- 关卡验收：`npm run accept:g1`、`npm run accept:g2` 离线通过；安装与试装见 [`docs/install.md`](./docs/install.md)
 
 ### 状态与上下文
 
@@ -170,6 +173,7 @@ npm run check         # lint + typecheck + 246 项测试
 | `docs/architecture.md` | PI 9 包架构、教学六层、数据流与事件流、工程纪律 |
 | `docs/pi-source-map.md` | 教学概念 → PI 真实源码文件地图 |
 | `docs/gates.md` | G1–G5 关卡定义与验收标准 |
+| `docs/install.md` | 环境要求、git/tarball 安装、隔离试装与故障排查 |
 | `docs/curriculum/逐日任务卡-D1-D100.md` | 100 天逐日任务（含直播作战附录） |
 | `docs/adr/` | 架构决策记录 |
 | `src/` | ai / agent / harness / tools / session / context / tui / protocol / cli / extensions / evals |
