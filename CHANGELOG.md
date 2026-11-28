@@ -6,6 +6,14 @@
 
 ### Added
 
+- `ai/event-stream.ts`：拉取式 EventStream（队列/背压/result/fail，静默处理早到 reject）
+- `ai/assistant-stream.ts`：AssistantMessageEventStream（text_delta/done）
+- `ai/sse.ts`：SSE 子集解析器，支持任意分片、CRLF、多行 data、心跳、flush
+- `OpenAICompatibleProvider.stream()`：SSE 流式接口，delta 聚合、[DONE] 与 finish_reason 处理
+- 22 项流式测试（含全切点分片等价），总测试数 79
+
+### D7
+
 - `ai/errors.ts`：ProviderError（HTTP 状态码 + 响应体摘要）与截断辅助
 - `ai/openai-compatible.ts`：零依赖 OpenAI 兼容 Provider，含消息映射、finish_reason 映射、
   响应解析、Bearer 鉴权、AbortSignal.any 取消/超时、fetch 注入点
