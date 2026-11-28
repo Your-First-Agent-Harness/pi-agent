@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- D73 G3 联验与复盘：`npm run accept:g3` 27 项断言全过；10/30/50/100 轮长任务
+  benchmark（faux 事实搬运摘要器），四个规模重建上下文都稳定为 3 条消息、FACT
+  存活率 100%；能力矩阵覆盖压缩条目语义、分支摘要、skills、system prompt、usage
+  预算、SQLite 重开、UTF-8 截断；W11 周志与 v0.3.0 发布说明草稿（含诚实证据边界：
+  faux 证明机制正确性，真实摘要质量留给 evals）
 - D72 prompt templates 与 system prompt 组装（`context/system-prompt.ts`）：
   `{{var}}` 模板替换，缺变量一次性报全的 TemplateError（拒绝静默置空）、技能段过滤
   disableModelInvocation、工具段按需注入（空集不输出空标题）、SystemPromptProvider 回调

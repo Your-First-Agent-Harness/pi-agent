@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-- **路线进度**：D72 / 100，**G2 v0.2.0 已发布**（tag `v0.2.0`），W11/G3，动态 system prompt 组装就位，明日 G3 联验
+- **路线进度**：D73 / 100，**G3 联验通过**（`npm run accept:g3`，27 项断言），明日 D74 发布 v0.3.0
 - **工程基线**：TypeScript strict + ESLint + Vitest，`npm run check` 全绿，当前 365 项测试（52 个测试文件），运行时依赖 0
 - **已落地能力**：模型层（faux/OpenAI 兼容/SSE/partial JSON）、事件驱动 Agent Loop、工具 schema 校验、错误回喂、取消超时、并行/顺序执行；read/write/edit/bash 四工具（ExecutionEnv/ShellEnv 注入、路径保护、变更队列、spill、进程组回收）；有状态 Agent 门面（barrier 订阅、abort/waitForIdle）；Harness 四类状态、phase 状态机、save point、before/after 钩子、steering/follow-up、工具白名单；`npm run accept:g1` 与 `npm run accept:g2` 离线验收通过
 - **关卡路线**：G1 v0.1.0（D25 已发布）→ G2 v0.2.0（D53 已发布）→ G3 v0.3.0（D74）→ G4 v0.4.0（D88）→ G5 v1.0.0（D100）
@@ -31,7 +31,7 @@
 - Agent 类与 AgentHarness：barrier 门面（D37）、四类状态与 turn 快照（D41）、
   phase 状态机（D42）、save point 与待落盘写（D43）、before/afterToolCall 钩子（D44）、
   steering/follow-up 队列（D46）、active tools 白名单（D48，已完成）
-- 关卡验收：`npm run accept:g1`、`npm run accept:g2` 离线通过；安装与试装见 [`docs/install.md`](./docs/install.md)
+- 关卡验收：`npm run accept:g1`、`npm run accept:g2`、`npm run accept:g3` 离线通过；安装与试装见 [`docs/install.md`](./docs/install.md)
 
 ### 状态与上下文
 
