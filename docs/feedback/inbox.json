@@ -1,0 +1,18 @@
+[
+  {
+    "id": "FB-1",
+    "title": "希望补充 Anthropic 原生 Messages API 适配",
+    "source": "github",
+    "status": "triaged",
+    "receivedAt": "2026-11-28",
+    "note": "列入 G2 后的延伸阅读，不在 100 天范围"
+  },
+  {
+    "id": "FB-2",
+    "title": "建议工具 schema 支持嵌套数组 items 校验的更多例子",
+    "source": "wechat-group",
+    "status": "accepted",
+    "receivedAt": "2026-11-29",
+    "note": "D21 测试已覆盖，文档补充示例"
+  }
+]
