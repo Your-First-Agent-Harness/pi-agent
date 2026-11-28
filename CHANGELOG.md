@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- D61 公开课 #8 `docs/course/08-session-format.md`：JSONL vs SQLite 取舍、树三态
+  游标、崩溃恢复边界、PI v1→v3 迁移故事与三道作业
 - D60 五次崩溃一致性 demo（`npm run demo:d060`）：真实临时文件上五个写入阶段截断，
   recover 后 leaf/parentId 链/分支 transcript 全量比对，含中间行损坏拒绝抽查
 - D59 崩溃注入恢复（`session/recovery.ts`）：SIGKILL 单行未提交尾部截断、中间行损坏
