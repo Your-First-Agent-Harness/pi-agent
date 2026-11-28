@@ -23,7 +23,8 @@
     "demo:d039": "node --import tsx scripts/d039-defect-replay.ts",
     "demo:d046": "node --import tsx scripts/d046-steering.ts",
     "demo:d060": "node --import tsx scripts/d060-crash-recovery.ts",
-    "demo:d066": "node --import tsx scripts/d066-backend-benchmark.ts"
+    "demo:d066": "node --import tsx scripts/d066-backend-benchmark.ts",
+    "demo:d067": "node --import tsx scripts/d067-spill-demo.ts"
   },
   "license": "MIT",
   "files": [
