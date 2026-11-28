@@ -6,6 +6,13 @@
 
 ### Added
 
+- D10 复盘：9 项边界测试（unicode 转义、false 字面量、flush 多行、retry 字段、
+  等待态 fail、默认 sink、无 body 响应等），覆盖率语句 95.2% → 97.9%
+- `docs/weekly/2026-w48.md` 周志、`docs/adr/ADR-001` 零运行时依赖决策
+- 总测试数 112
+
+### D9
+
 - `ai/partial-json.ts`：零依赖 partial JSON——repairJson 字符串修复、completePartialJson 结构补全、
   parseStreamingJson 永不抛错的流式解析
 - 事件流新增 `tool_call_delta`；`stream()` 支持按 index 累积并行工具调用，终态严格校验参数

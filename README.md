@@ -6,8 +6,8 @@
 
 ## 当前状态
 
-- **路线进度**：D9 / 100（模型层起步）
-- **工程基线**：TypeScript strict + ESLint + Vitest，`npm run check` 全绿，当前 103 项测试
+- **路线进度**：D10 / 100（W2 复盘完成）
+- **工程基线**：TypeScript strict + ESLint + Vitest，`npm run check` 全绿，当前 112 项测试，语句覆盖率 97.9%
 - **已落地能力**：配置与日志、PI 兼容消息类型、faux provider、ModelRegistry、OpenAI 兼容 Provider（非流式 + SSE 流式 + 工具调用增量）、EventStream、SSE 解析器、零依赖 partial JSON
 - **关卡路线**：G1 v0.1.0（D25）→ G2 v0.2.0（D53）→ G3 v0.3.0（D74）→ G4 v0.4.0（D88）→ G5 v1.0.0（D100）
 
