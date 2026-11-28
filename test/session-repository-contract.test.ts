@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DatabaseSync } from "node:sqlite";
 import {
   InMemorySessionRepository,
   JsonlSessionRepository,
@@ -6,6 +7,7 @@ import {
   type SessionFileStore,
   type SessionRepository,
 } from "../src/session/index.ts";
+import { SqliteSessionRepository } from "../src/session/sqlite/index.ts";
 import { assistantTextMessage, userTextMessage } from "../src/ai/types.ts";
 
 class MemoryFileStore implements SessionFileStore {
@@ -41,6 +43,16 @@ const factories: Array<[string, () => Promise<SessionRepository>]> = [
     "JsonlSessionRepository",
     async () =>
       JsonlSessionRepository.open(new MemoryFileStore(), {
+        sessionId: "contract",
+        cwd: "/workspace",
+        idFactory: idFactory(),
+        clock,
+      }),
+  ],
+  [
+    "SqliteSessionRepository",
+    async () =>
+      SqliteSessionRepository.open(new DatabaseSync(":memory:"), {
         sessionId: "contract",
         cwd: "/workspace",
         idFactory: idFactory(),
