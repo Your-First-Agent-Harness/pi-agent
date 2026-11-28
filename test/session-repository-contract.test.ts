@@ -121,6 +121,38 @@ describe.each(factories)("SessionRepository contract: %s", (_name, makeRepo) => 
     ).rejects.toThrow(SessionError);
   });
 
+  it("D70: persists branch summary markers with cumulative file lists", async () => {
+    const repo = await makeRepo();
+    const m1 = await repo.appendMessage(userTextMessage("a"));
+    await repo.forkFrom(m1.id);
+    const tip = await repo.appendMessage(userTextMessage("branch work"));
+    const marker = await repo.appendBranchSummary({
+      summary: "explored alternative",
+      fromId: tip.id,
+      readFiles: ["/src/a.ts"],
+      modifiedFiles: ["/src/b.ts"],
+    });
+    expect(marker.type).toBe("branch_summary");
+    expect(marker.fromId).toBe(tip.id);
+    expect(marker.readFiles).toEqual(["/src/a.ts"]);
+
+    const persisted = repo.branchEntries().find((entry) => entry.type === "branch_summary");
+    expect(persisted?.type === "branch_summary" && persisted.modifiedFiles).toEqual(["/src/b.ts"]);
+    // 防御拷贝：外部改数组不影响仓库内状态
+    marker.modifiedFiles.push("/tampered");
+    const again = repo.getEntry(marker.id);
+    expect(again?.type === "branch_summary" && again.modifiedFiles).toEqual(["/src/b.ts"]);
+
+    await expect(
+      repo.appendBranchSummary({
+        summary: "x",
+        fromId: "ghost",
+        readFiles: [],
+        modifiedFiles: [],
+      }),
+    ).rejects.toThrow(SessionError);
+  });
+
   it("returns defensive copies", async () => {
     const repo = await makeRepo();
     const entry = await repo.appendMessage(userTextMessage("locked"));

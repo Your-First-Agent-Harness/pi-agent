@@ -9,6 +9,7 @@
 import type { AgentMessage } from "../agent/types.ts";
 import type { Usage } from "../context/usage.ts";
 import type {
+  BranchSummaryEntry,
   CompactionEntry,
   LeafEntry,
   MessageEntry,
@@ -23,12 +24,20 @@ export interface NewCompactionInput {
   usage?: Usage;
 }
 
+export interface NewBranchSummaryInput {
+  summary: string;
+  fromId: string;
+  readFiles: string[];
+  modifiedFiles: string[];
+}
+
 export interface SessionRepository {
   readonly sessionId: string;
   readonly length: number;
 
   appendMessage(message: AgentMessage, usage?: Usage): Promise<MessageEntry>;
   appendCompaction(input: NewCompactionInput): Promise<CompactionEntry>;
+  appendBranchSummary(input: NewBranchSummaryInput): Promise<BranchSummaryEntry>;
   setLeaf(targetId: string | null): Promise<LeafEntry>;
   forkFrom(entryId: string): Promise<LeafEntry>;
 
