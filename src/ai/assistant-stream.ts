@@ -22,20 +22,24 @@ export type AssistantMessageEvent =
     }
   | { type: "done"; message: AssistantMessage };
 
+/** 终态事件提取器；非 done 事件到达此处说明终态谓词与提取器失配。 */
+export function extractAssistantResult(event: AssistantMessageEvent): AssistantMessage {
+  if (event.type === "done") {
+    return event.message;
+  }
+  throw new Error("AssistantMessageEventStream: terminal event must be done");
+}
+
+export function isAssistantDoneEvent(event: AssistantMessageEvent): boolean {
+  return event.type === "done";
+}
+
 export class AssistantMessageEventStream extends EventStream<
   AssistantMessageEvent,
   AssistantMessage
 > {
   constructor() {
-    super(
-      (event) => event.type === "done",
-      (event) => {
-        if (event.type === "done") {
-          return event.message;
-        }
-        throw new Error("AssistantMessageEventStream: terminal event must be done");
-      },
-    );
+    super(isAssistantDoneEvent, extractAssistantResult);
   }
 }
 
