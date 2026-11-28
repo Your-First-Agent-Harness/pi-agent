@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- D86 RPC server（`src/protocol/server/`）：抽象字节连接与 listener，完成 hello/version 握手、握手超时、未鉴权请求拒绝、请求/响应信封与错误归一化；SessionBackend/SessionRuntime 接缝支持 create/attach/detach、prompt/steer/abort、模型与 thinking 设置；ServerSnapshotPublisher 以单调 revision 串行广播权威 server_snapshot，运行时 progress 仅作为临时事件；UnixSocketListener 默认目录 0700、socket 0600、路径长度校验、stale socket 保护与独立 ByteConnection 适配。63 个测试文件、535 项测试全绿。
 - D85 消息 schema 与 Client/Server 增量解码器（`src/protocol/schemas.ts`、
   `codec.ts`）：零依赖手写严格校验器（对照 PI 的 TypeBox 取舍：strict object、
   固定键集合、标签联合逐支校验、字段路径错误），覆盖 hello/envelope/event、

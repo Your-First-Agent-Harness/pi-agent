@@ -6,8 +6,8 @@
 
 ## 当前状态
 
-- **路线进度**：D85 / 100，**G3 v0.3.0 已发布**（tag `v0.3.0`），W13 协议与 RPC 周，CBOR 编解码、长度帧与消息 schema 已落地
-- **工程基线**：TypeScript strict + ESLint + Vitest，`npm run check` 全绿，当前 524 项测试（62 个测试文件），运行时依赖 0
+- **路线进度**：D86 / 100，**G3 v0.3.0 已发布**（tag `v0.3.0`），W13 协议与 RPC 周，CBOR 编解码、长度帧、消息 schema 与教学版 RPC server 已落地
+- **工程基线**：TypeScript strict + ESLint + Vitest，`npm run check` 全绿，当前 535 项测试（63 个测试文件），运行时依赖 0
 - **已落地能力**：模型层（faux/OpenAI 兼容/SSE/partial JSON）、事件驱动 Agent Loop、工具 schema 校验、错误回喂、取消超时、并行/顺序执行；read/write/edit/bash 四工具（ExecutionEnv/ShellEnv 注入、路径保护、变更队列、spill、进程组回收）；有状态 Agent 门面（barrier 订阅、abort/waitForIdle）；Harness 四类状态、phase 状态机、save point、before/after 钩子、steering/follow-up、工具白名单；`npm run accept:g1` 与 `npm run accept:g2` 离线验收通过
 - **关卡路线**：G1 v0.1.0（D25 已发布）→ G2 v0.2.0（D53 已发布）→ G3 v0.3.0（D74 已发布）→ G4 v0.4.0（D88）→ G5 v1.0.0（D100）
 
@@ -158,7 +158,7 @@
 ```bash
 cd pi-agent
 npm install --ignore-scripts
-npm run check         # lint + typecheck + 524 项测试
+npm run check         # lint + typecheck + 535 项测试
 ```
 
 - 想跟课程：打开 `docs/curriculum/逐日任务卡-D1-D100.md`，从 D1 按天推进。分支规则：一个分支只对应一天——每天从最新 `main` 切 `Dxxx`，check 绿后 `--no-ff` 合并回 `main` 并保留分支，关卡日再打 tag；当天讲解见 `docs/daily/Dxxx-*.md`。
