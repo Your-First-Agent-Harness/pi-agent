@@ -28,9 +28,12 @@ export interface AgentLoopConfig {
   tools?: AgentTool[];
   /** 工具调用轮次上限，防止死循环；默认 10。 */
   maxTurns?: number;
+  /** 连续错误工具结果上限，达到后终止并报错；默认 3。 */
+  maxToolErrors?: number;
 }
 
 const DEFAULT_MAX_TURNS = 10;
+const DEFAULT_MAX_TOOL_ERRORS = 3;
 
 export function agentLoop(
   prompts: AgentMessage[],
@@ -63,6 +66,8 @@ async function runLoop(
   const messages: AgentMessage[] = [...context.messages, ...prompts];
   const tools = config.tools ?? [];
   const maxTurns = config.maxTurns ?? DEFAULT_MAX_TURNS;
+  const maxToolErrors = config.maxToolErrors ?? DEFAULT_MAX_TOOL_ERRORS;
+  let consecutiveErrors = 0;
 
   stream.push({ type: "agent_start" });
   stream.push({ type: "turn_start" });
@@ -114,6 +119,19 @@ async function runLoop(
       newMessages.push(result);
     }
     stream.push({ type: "turn_end", message: assistant, toolResults });
+
+    // 整批都是错误结果记一次连续错误；任一批里有成功结果则计数清零，
+    // 给模型「看错误 → 自我修正」的机会
+    if (toolResults.every((result) => result.isError)) {
+      consecutiveErrors += 1;
+    } else {
+      consecutiveErrors = 0;
+    }
+    if (consecutiveErrors >= maxToolErrors) {
+      throw new Error(
+        `Agent loop exceeded consecutive tool error limit (${maxToolErrors})`,
+      );
+    }
 
     if (turn >= maxTurns) {
       throw new Error(`Agent loop exceeded max turns (${maxTurns})`);
