@@ -6,6 +6,13 @@
 
 ### Added
 
+- `ai/errors.ts`：ProviderError（HTTP 状态码 + 响应体摘要）与截断辅助
+- `ai/openai-compatible.ts`：零依赖 OpenAI 兼容 Provider，含消息映射、finish_reason 映射、
+  响应解析、Bearer 鉴权、AbortSignal.any 取消/超时、fetch 注入点
+- 20 项 Provider 测试（含 abort/timeout/错误归一化），总测试数 57
+
+### D6
+
 - `ai/model.ts`：PI 兼容的 Model 元数据、ModelCost、`provider/model-id` 引用解析
 - `ai/registry.ts`：ModelRegistry（注册防重、查询、列举、requireResolve 带已知模型清单）
 - `ai/catalog.ts`：内置目录与离线 faux-1 模型
