@@ -19,6 +19,9 @@
 - D41 AgentHarness 四类状态模型（`src/harness/`）：HarnessConfig 活配置（防御拷贝 getter）、
   TurnSnapshot 轮次快照（createTurnState 冻结，在途轮次不受改配置影响）、SessionState、
   PendingWrite 台账；4 项状态语义测试，总测试数 209
+- D42 phase 状态机：idle/turn/compaction/retry 四相位，结构操作同步占位、忙时抛
+  HarnessError("busy")，队列操作 idle 时抛 invalid_state，run() 模板 finally 必复位；
+  含三相位失败复位与 finish 幂等测试，总测试数 216
 - 周志 W5/W6、反馈归档机制（D26）、多工具协作 demo（D32）
 - 测试：167 项（D25）→ 205 项（D38），32 个测试文件，全绿，运行时依赖保持 0
 
