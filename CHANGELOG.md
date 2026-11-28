@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- D56 会话树与分支导航：LeafEntry 持久化游标、setLeaf/forkFrom、entriesOnBranch 沿
+  parentId 回溯（含悬空/环检测）、重开重建当前分支；修复「分叉后追加消息不持久化新 leaf」
+  缺陷（回归测试捕获）；总测试数 257
 - D55 JSONL 会话仓库（`src/session/`）：SessionHeader 版本化头部、append-only
   MessageEntry（id/parentId 链）、纯函数解析器（header/条目逐字段校验、损坏行行号）、
   SessionFileStore 接缝与重开重建；6 项测试，总测试数 252

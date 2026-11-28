@@ -36,8 +36,16 @@ export interface MessageEntry extends SessionEntryBase {
   message: AgentMessage;
 }
 
-/** D55 只有消息条目；leaf/change/compaction 条目在 D56、G3 逐步加入。 */
-export type SessionTreeEntry = MessageEntry;
+/**
+ * 分支末端标记（D56）。targetId 指向当前分支最后一个条目，null 表示根。
+ * 切换分支 = 追加新的 leaf 条目，历史永不修改；重开时从最后一条 leaf 重建位置。
+ */
+export interface LeafEntry extends SessionEntryBase {
+  type: "leaf";
+  targetId: string | null;
+}
+
+export type SessionTreeEntry = MessageEntry | LeafEntry;
 
 /** 解析器产出的完整会话文件结构。 */
 export interface ParsedSession {
