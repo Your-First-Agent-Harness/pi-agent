@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+- D64 usage 与成本追踪（`context/usage.ts`）：Usage 累计器（输入/输出/缓存读/缓存写/
+  reasoning 子集）、每百万 token 单价表与 calculateCost、未知模型降级为 0 成本并记入
+  unknownModels 告警（token 账照记）；MessageEntry 增加可选 usage 字段，append/parse/
+  重开 JSONL 全链路往返；faux 模型零单价保证离线零成本；6 项测试，总测试数 295
 - D63 迁移注册表（`session/migrations.ts`）：v1 线性→v2 树（补 id/parentId 链）、
   v2→v3（hookMessage 改名 custom），缺步骤阻断、只升不降、纯函数可重写；
   落盘格式对齐 PI 升到 version 3，JsonlSessionRepository.migrate 一键升级；总测试数 289

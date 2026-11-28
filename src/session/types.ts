@@ -38,6 +38,8 @@ export interface SessionEntryBase {
 export interface MessageEntry extends SessionEntryBase {
   type: "message";
   message: AgentMessage;
+  /** D64：模型上报的 token usage，用户/工具消息缺省。 */
+  usage?: import("../context/usage.ts").Usage;
 }
 
 /**

@@ -6,6 +6,7 @@
  */
 
 import type { AgentMessage } from "../agent/types.ts";
+import type { Usage } from "../context/usage.ts";
 import { SessionError, type LeafEntry, type MessageEntry, type SessionTreeEntry } from "./types.ts";
 import type { RepositoryIdOptions, SessionRepository } from "./repository.ts";
 import { searchEntries, type SearchHit, type SearchOptions } from "./search.ts";
@@ -94,13 +95,14 @@ export abstract class BaseSessionRepository implements SessionRepository {
     return searchEntries(this.entriesOnBranch(), options);
   }
 
-  async appendMessage(message: AgentMessage): Promise<MessageEntry> {
+  async appendMessage(message: AgentMessage, usage?: Usage): Promise<MessageEntry> {
     const entry: MessageEntry = {
       type: "message",
       id: this.idFactory(),
       parentId: this.getCurrentLeaf(),
       timestamp: this.clock().toISOString(),
       message,
+      ...(usage ? { usage } : {}),
     };
     await this.persistEntry(entry);
     this.entries.push(entry);

@@ -91,6 +91,7 @@ function parseEntry(line: string, lineNumber: number): SessionTreeEntry {
       parentId: value.parentId as string | null,
       timestamp: value.timestamp as string,
       message: value.message as unknown as MessageEntry["message"],
+      ...(value.usage !== undefined ? { usage: value.usage as MessageEntry["usage"] } : {}),
     };
   }
 
