@@ -16,7 +16,12 @@ import type {
 import { convertToLlm } from "./convert.ts";
 import type { AgentEvent } from "./events.ts";
 import { executeToolCall } from "./tool-execution.ts";
-import type { AgentContext, AgentMessage, AgentTool } from "./types.ts";
+import type {
+  AgentContext,
+  AgentMessage,
+  AgentTool,
+  ToolExecutionMode,
+} from "./types.ts";
 
 /** 模型调用入口；FauxProvider.complete 与 OpenAICompatibleProvider.complete 均满足。 */
 export type StreamFn = (
@@ -30,6 +35,8 @@ export interface AgentLoopConfig {
   maxTurns?: number;
   /** 连续错误工具结果上限，达到后终止并报错；默认 3。 */
   maxToolErrors?: number;
+  /** 全局工具执行模式；默认 parallel，任一批含顺序工具时自动降级。 */
+  toolExecution?: ToolExecutionMode;
 }
 
 const DEFAULT_MAX_TURNS = 10;
@@ -99,22 +106,14 @@ async function runLoop(
       break;
     }
 
-    const toolResults: ToolResultMessage[] = [];
-    for (const call of toolCalls) {
-      signal?.throwIfAborted();
-      stream.push({
-        type: "tool_execution_start",
-        toolCallId: call.id,
-        toolName: call.name,
-        args: call.arguments,
-      });
-      const result = await executeToolCall(call, tools, signal);
-      stream.push({
-        type: "tool_execution_end",
-        toolCallId: call.id,
-        result,
-      });
-      toolResults.push(result);
+    const toolResults = await executeBatch(
+      toolCalls,
+      tools,
+      config.toolExecution ?? "parallel",
+      stream,
+      signal,
+    );
+    for (const result of toolResults) {
       messages.push(result);
       newMessages.push(result);
     }
@@ -140,6 +139,52 @@ async function runLoop(
   }
 
   stream.push({ type: "agent_end", messages: newMessages });
+}
+
+/**
+ * 执行一批工具调用。
+ * - preflight（名称查找/schema 校验）保持顺序语义，实际 execute 可并发
+ * - 全局 sequential，或批内任一工具声明 sequential，整批降级为顺序
+ * - 并行时完成事件按完成顺序到达，但结果按源顺序回填，保证 transcript 确定
+ */
+async function executeBatch(
+  calls: ToolCall[],
+  tools: AgentTool[],
+  configuredMode: ToolExecutionMode,
+  stream: EventStream<AgentEvent, AgentMessage[]>,
+  signal: AbortSignal | undefined,
+): Promise<ToolResultMessage[]> {
+  const byName = new Map(tools.map((tool) => [tool.name, tool]));
+  const requiresSequential =
+    configuredMode === "sequential" ||
+    calls.some((call) => byName.get(call.name)?.executionMode === "sequential");
+
+  const runOne = async (call: ToolCall): Promise<ToolResultMessage> => {
+    signal?.throwIfAborted();
+    stream.push({
+      type: "tool_execution_start",
+      toolCallId: call.id,
+      toolName: call.name,
+      args: call.arguments,
+    });
+    const result = await executeToolCall(call, tools, signal);
+    stream.push({
+      type: "tool_execution_end",
+      toolCallId: call.id,
+      result,
+    });
+    return result;
+  };
+
+  if (requiresSequential) {
+    const results: ToolResultMessage[] = [];
+    for (const call of calls) {
+      results.push(await runOne(call));
+    }
+    return results;
+  }
+
+  return Promise.all(calls.map((call) => runOne(call)));
 }
 
 /** 从现有上下文续跑；末位消息必须是 user 或 toolResult，不能是 assistant。 */
