@@ -8,3 +8,22 @@ export * from "./framing.ts";
 export * from "./schemas.ts";
 export * from "./codec.ts";
 export * from "./server/index.ts";
+export {
+  PiClient,
+  type PiClientOptions,
+  type ConnectionStateChange,
+  type CreateSessionOptions as ClientCreateSessionOptions,
+} from "./client/index.ts";
+export {
+  PiServerError as PiClientServerError,
+  PiDisconnectedError,
+  PiClientDisposedError,
+  PiSessionOwnershipError,
+  PiSessionDetachedError,
+  SessionHandle,
+  type SessionLeaseMode,
+  type AcquireSessionOptions,
+  type ByteTransport,
+  type ByteTransportFactory,
+  connectionTransportFactory,
+} from "./client/index.ts";
