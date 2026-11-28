@@ -1,6 +1,6 @@
 # 安装与本地试装
 
-> 适用版本：v0.2.0 发布候选（D51 物料，D53 正式打 tag）
+> 适用版本：v0.3.0（D74 正式打 tag；流程自 D51/D53 起持续有效）
 > 本项目是**教学项目**：零运行时依赖、不发布到 npm registry，通过 git 与本地 tarball 安装。
 
 ## 1. 环境要求
@@ -37,13 +37,13 @@ npm 不会装 devDependencies，因此发布验证用「解压成独立工程」
 
 ```bash
 # 在仓库根目录打包
-npm pack --pack-destination /tmp   # 产出 /tmp/pi-agent-0.2.0.tgz
+npm pack --pack-destination /tmp   # 产出 /tmp/pi-agent-0.3.0.tgz
 
 # 隔离目录解压并独立安装
-mkdir /tmp/pi-smoke && tar -xzf /tmp/pi-agent-0.2.0.tgz -C /tmp/pi-smoke --strip-components=1
+mkdir /tmp/pi-smoke && tar -xzf /tmp/pi-agent-0.3.0.tgz -C /tmp/pi-smoke --strip-components=1
 cd /tmp/pi-smoke
 npm install --ignore-scripts
-npm run check              # 246 项测试在包内必须同样全绿
+npm run check              # 365 项测试在包内必须同样全绿
 npm run accept:g1          # G1 验收脚本退出码 0
 npm run accept:g2          # G2 联验脚本退出码 0
 npm run accept:g3          # G3 长任务 benchmark 与能力矩阵退出码 0
