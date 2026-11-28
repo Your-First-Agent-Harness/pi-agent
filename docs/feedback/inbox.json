@@ -14,5 +14,29 @@
     "status": "accepted",
     "receivedAt": "2026-11-29",
     "note": "D21 测试已覆盖，文档补充示例"
+  },
+  {
+    "id": "FB-3",
+    "title": "希望 bash 工具支持 Windows（cmd/PowerShell）",
+    "source": "github",
+    "status": "rejected",
+    "receivedAt": "2027-01-10",
+    "note": "教学版 ShellEnv 明确绑定 POSIX 语义（进程组、信号、shell:true），install.md 已记录已知限制；跨平台 shell 抽象超出 100 天范围"
+  },
+  {
+    "id": "FB-4",
+    "title": "希望会话能分叉回滚，像 git branch 一样",
+    "source": "xiaohongshu",
+    "status": "accepted",
+    "receivedAt": "2027-01-11",
+    "note": "正是 W9 主题：D55-D61 会话树 id/parentId/leaf、分支导航与 SIGKILL 恢复；v0.2.0 已先交付 JSONL 落盘侧"
+  },
+  {
+    "id": "FB-5",
+    "title": "钩子希望支持注册多个 handler，而不是每类一个函数",
+    "source": "douyin-comment",
+    "status": "triaged",
+    "receivedAt": "2027-01-12",
+    "note": "PI 的多 handler 注册与补丁传递在扩展系统里落地，排入 D92-D93 扩展 loader/API"
   }
 ]
