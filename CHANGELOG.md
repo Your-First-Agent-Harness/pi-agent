@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+- D66 复盘日：ADR-004《JSONL 与 SQLite 的分工》（契约唯一、JSONL 默认、
+  SQLite 隔离在 `session/sqlite/`、诚实记录 8.2x 写入与 1.37x 体积成本）；
+  `npm run demo:d066` 双后端基准脚本（2000 条消息同负载，时序仅参考、
+  一致性断言决定退出码）；W10 周志 `docs/weekly/2027-w05.md`
 - D65 分层截断与 shell output spill（`tools/truncate.ts` 纯模块）：UTF-8 字节口径的
   sliceUtf8（字符边界回退，绝不切出替换符）、truncateMiddle 头/尾保留 + 显式省略标记、
   行级 truncateHeadLines/truncateTailLines（只给完整行）、SpillWriter 接缝与
