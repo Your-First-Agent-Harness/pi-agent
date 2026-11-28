@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- D58 会话搜索（`session/search.ts`）：零索引扫描、分支内默认隔离（跨分支不可见）、
+  文本/类型/时间窗过滤、offset/limit 分页、命中片段与 matchIndex；总测试数 271
 - D57 SessionRepository 契约（`session/repository.ts`）+ BaseSessionRepository 公共树逻辑、
   InMemorySessionRepository 内存实现、JSONL 实现改为继承基类；describe.each 契约测试
   双实现同行为，SQLite 后端（D62）可直接复用；总测试数 265

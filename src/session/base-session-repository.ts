@@ -8,6 +8,7 @@
 import type { AgentMessage } from "../agent/types.ts";
 import { SessionError, type LeafEntry, type MessageEntry, type SessionTreeEntry } from "./types.ts";
 import type { RepositoryIdOptions, SessionRepository } from "./repository.ts";
+import { searchEntries, type SearchHit, type SearchOptions } from "./search.ts";
 
 export abstract class BaseSessionRepository implements SessionRepository {
   protected entries: SessionTreeEntry[] = [];
@@ -82,6 +83,11 @@ export abstract class BaseSessionRepository implements SessionRepository {
     return this.entriesOnBranch()
       .filter((entry): entry is MessageEntry => entry.type === "message")
       .map((entry) => entry.message);
+  }
+
+  /** 默认只搜当前分支路径；要全文件扫描请对 allEntries 直接调 searchEntries。 */
+  search(options: SearchOptions): SearchHit[] {
+    return searchEntries(this.entriesOnBranch(), options);
   }
 
   async appendMessage(message: AgentMessage): Promise<MessageEntry> {
