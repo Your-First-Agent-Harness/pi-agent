@@ -21,7 +21,7 @@ class MemoryFileStore implements SessionFileStore {
 }
 
 function header(): string {
-  return JSON.stringify({ type: "session", version: 1, id: "s1", timestamp: "t0", cwd: "/w" });
+  return JSON.stringify({ type: "session", version: 3, id: "s1", timestamp: "t0", cwd: "/w" });
 }
 function messageLine(id: string, parentId: string | null): string {
   return JSON.stringify({

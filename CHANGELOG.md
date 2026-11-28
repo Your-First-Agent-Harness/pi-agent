@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- D63 迁移注册表（`session/migrations.ts`）：v1 线性→v2 树（补 id/parentId 链）、
+  v2→v3（hookMessage 改名 custom），缺步骤阻断、只升不降、纯函数可重写；
+  落盘格式对齐 PI 升到 version 3，JsonlSessionRepository.migrate 一键升级；总测试数 289
 - D62 SQLite 会话后端（`session/sqlite/`，node:sqlite 内置模块零新依赖）：
   SqliteSessionRepository 实现同一 SessionRepository 契约，契约测试扩为三实现
   （内存/JSONL/SQLite），文件库重开重建树与 leaf；核心包 grep 零 sqlite 引用；总测试数 283
