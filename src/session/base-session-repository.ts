@@ -7,8 +7,18 @@
 
 import type { AgentMessage } from "../agent/types.ts";
 import type { Usage } from "../context/usage.ts";
-import { SessionError, type LeafEntry, type MessageEntry, type SessionTreeEntry } from "./types.ts";
-import type { RepositoryIdOptions, SessionRepository } from "./repository.ts";
+import {
+  SessionError,
+  type CompactionEntry,
+  type LeafEntry,
+  type MessageEntry,
+  type SessionTreeEntry,
+} from "./types.ts";
+import type {
+  NewCompactionInput,
+  RepositoryIdOptions,
+  SessionRepository,
+} from "./repository.ts";
 import { searchEntries, type SearchHit, type SearchOptions } from "./search.ts";
 
 export abstract class BaseSessionRepository implements SessionRepository {
@@ -62,7 +72,11 @@ export abstract class BaseSessionRepository implements SessionRepository {
     return this.setLeaf(entryId);
   }
 
-  entriesOnBranch(startId?: string): SessionTreeEntry[] {
+  /**
+   * 完整分支链：消息与 compaction 标记都保留（D69 重建上下文需要），
+   * leaf 游标条目除外。沿 parentId 回溯，含环与悬空引用检测。
+   */
+  branchEntries(startId?: string): SessionTreeEntry[] {
     const byId = new Map(this.entries.map((entry) => [entry.id, entry]));
     let cursor: string | null = startId ?? this.getCurrentLeaf();
     const chain: SessionTreeEntry[] = [];
@@ -76,12 +90,18 @@ export abstract class BaseSessionRepository implements SessionRepository {
       if (!entry) {
         throw new SessionError("invalid_session", `dangling parent reference: ${cursor}`);
       }
-      if (entry.type === "message") {
+      if (entry.type !== "leaf") {
         chain.push(entry);
       }
       cursor = entry.parentId;
     }
     return chain.reverse();
+  }
+
+  entriesOnBranch(startId?: string): SessionTreeEntry[] {
+    return this.branchEntries(startId).filter(
+      (entry): entry is MessageEntry => entry.type === "message",
+    );
   }
 
   messagesOnBranch(): AgentMessage[] {
@@ -104,15 +124,47 @@ export abstract class BaseSessionRepository implements SessionRepository {
       message,
       ...(usage ? { usage } : {}),
     };
+    await this.persistTreeEntry(entry);
+    return structuredClone(entry);
+  }
+
+  /**
+   * D69：追加压缩标记。firstKeptEntryId 必须指向已存在的条目；
+   * 与消息同样参与 parentId 链与显式 leaf 前移，保证后续消息挂在压缩点之后。
+   */
+  async appendCompaction(input: NewCompactionInput): Promise<CompactionEntry> {
+    if (!this.entries.some((entry) => entry.id === input.firstKeptEntryId)) {
+      throw new SessionError(
+        "invalid_session",
+        `unknown compaction firstKeptEntryId: ${input.firstKeptEntryId}`,
+      );
+    }
+    const entry: CompactionEntry = {
+      type: "compaction",
+      id: this.idFactory(),
+      parentId: this.getCurrentLeaf(),
+      timestamp: this.clock().toISOString(),
+      summary: input.summary,
+      firstKeptEntryId: input.firstKeptEntryId,
+      tokensBefore: input.tokensBefore,
+      ...(input.usage ? { usage: input.usage } : {}),
+    };
+    await this.persistTreeEntry(entry);
+    return structuredClone(entry);
+  }
+
+  /**
+   * 树上条目的统一落账：持久化 → 入内存 → tail 前移；
+   * 显式 leaf 模式下分支头随条目前移并立刻补一条 leaf 持久化（D56 回归教训）。
+   */
+  private async persistTreeEntry(entry: SessionTreeEntry): Promise<void> {
     await this.persistEntry(entry);
     this.entries.push(entry);
     this.tailId = entry.id;
-    // 显式 leaf 模式下分支头随消息前移，并立刻持久化新 leaf 条目
     if (this.currentLeafTarget !== undefined) {
       await this.persistLeaf(entry.id);
       this.currentLeafTarget = entry.id;
     }
-    return structuredClone(entry);
   }
 
   private async persistLeaf(targetId: string | null): Promise<LeafEntry> {
