@@ -1,0 +1,61 @@
+/**
+ * D55：会话条目类型。
+ *
+ * PI 源码对照：packages/agent/src/harness/types.ts 的 SessionTreeEntryBase（375 行）、
+ * MessageEntry（382 行），session/jsonl-repo.ts 的 SessionHeader（version: 3）。
+ *
+ * 教学版格式版本从 1 起步，文件结构与 PI 同构：
+ *   第 1 行：SessionHeader
+ *   第 2 行起：每行一个 SessionTreeEntry（append-only，永不修改）
+ *
+ * 会话是追加日志，不是可变数据库——没有 update/delete，「修改状态」= 追加新条目。
+ */
+
+import type { AgentMessage } from "../agent/types.ts";
+
+export const SESSION_FORMAT_VERSION = 1;
+
+export interface SessionHeader {
+  type: "session";
+  version: number;
+  id: string;
+  timestamp: string;
+  cwd: string;
+}
+
+/** 所有树条目的公共头部：前向引用父条目，null 表示根。 */
+export interface SessionEntryBase {
+  type: string;
+  id: string;
+  parentId: string | null;
+  timestamp: string;
+}
+
+export interface MessageEntry extends SessionEntryBase {
+  type: "message";
+  message: AgentMessage;
+}
+
+/** D55 只有消息条目；leaf/change/compaction 条目在 D56、G3 逐步加入。 */
+export type SessionTreeEntry = MessageEntry;
+
+/** 解析器产出的完整会话文件结构。 */
+export interface ParsedSession {
+  header: SessionHeader;
+  entries: SessionTreeEntry[];
+}
+
+export type SessionErrorCode = "invalid_session" | "io_error";
+
+export class SessionError extends Error {
+  readonly code: SessionErrorCode;
+  /** 损坏行号（1 起，含 header 行）；非行级问题为 undefined。 */
+  readonly line?: number;
+
+  constructor(code: SessionErrorCode, message: string, line?: number) {
+    super(line === undefined ? message : `${message} (line ${line})`);
+    this.name = "SessionError";
+    this.code = code;
+    this.line = line;
+  }
+}

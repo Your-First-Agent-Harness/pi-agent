@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- D55 JSONL 会话仓库（`src/session/`）：SessionHeader 版本化头部、append-only
+  MessageEntry（id/parentId 链）、纯函数解析器（header/条目逐字段校验、损坏行行号）、
+  SessionFileStore 接缝与重开重建；6 项测试，总测试数 252
 - D54 公开课 #7 `docs/course/07-session-tree-preview.md`：会话树预习（条目联合、
   parentId 链、leaf 即 checkpoint、SIGKILL 恢复推演）；反馈收件箱扩至 5 条并重新归档
 
