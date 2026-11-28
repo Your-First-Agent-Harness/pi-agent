@@ -2,7 +2,18 @@
 
 本文件记录教学项目自身的版本变化。每天的细节在对应 `Dxxx` 分支 README 与任务卡中。
 
-## [Unreleased]
+## [Unreleased]（D26–D38，通向 G2 v0.2.0）
+
+### Added
+
+- 工具层：Result<T,E> 错误模型、ExecutionEnv/NodeExecutionEnv（D27–D28）、
+  read/write 工具与 path-guard 越界/保护文件拦截（D29–D30）、ADR-002 能力层 Result/编排层 throw（D31）
+- edit 工具：findUniqueMatch 唯一性校验、unified diff 生成、FileMutationQueue 按路径串行化（D34–D35）
+- bash 工具：NodeShellEnv 进程组超时 SIGKILL、100KB 截断 + spill、退出码归一、sequential 自声明（D36）
+- Agent 门面类：state 快照、subscribe barrier、prompt/continueRun/abort/waitForIdle（D37）
+- 复盘沉淀：`docs/agent-lifecycle.md` 事件时序与失败落点、barrier 生命周期回归测试（D38）
+- 周志 W5/W6、反馈归档机制（D26）、多工具协作 demo（D32）
+- 测试：167 项（D25）→ 205 项（D38），32 个测试文件，全绿，运行时依赖保持 0
 
 ## [0.1.0] - 2026-11-28（D25，G1 关卡）
 
