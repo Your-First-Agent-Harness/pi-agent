@@ -75,7 +75,9 @@ describe("JSONL session repository (D55)", () => {
 
     expect(reopened.length).toBe(2);
     expect(reopened.allEntries.map((entry) => entry.id)).toEqual(["entry-001", "entry-002"]);
-    const messages = reopened.allEntries.map((entry) => entry.message);
+    const messages = reopened.allEntries
+      .filter((entry): entry is Extract<typeof entry, { type: "message" }> => entry.type === "message")
+      .map((entry) => entry.message);
     expect(messages[0]?.role).toBe("user");
     expect(messages[1]?.role).toBe("assistant");
 

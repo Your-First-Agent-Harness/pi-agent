@@ -12,6 +12,7 @@ import { parseSessionFile } from "./parse.ts";
 import {
   SESSION_FORMAT_VERSION,
   SessionError,
+  type LeafEntry,
   type MessageEntry,
   type SessionHeader,
   type SessionTreeEntry,
@@ -31,6 +32,8 @@ export class JsonlSessionRepository {
   private readonly header: SessionHeader;
   private entries: SessionTreeEntry[] = [];
   private tailId: string | null = null;
+  /** 显式 leaf 指针；未做过分支操作时为 null，此时当前分支末端即 tailId。 */
+  private currentLeafTarget: string | null = null;
 
   private constructor(store: SessionFileStore, header: SessionHeader, options: {
     idFactory: () => string;
@@ -71,6 +74,9 @@ export class JsonlSessionRepository {
     repo.tailId = parsed.entries.length > 0
       ? parsed.entries[parsed.entries.length - 1]!.id
       : null;
+    // leaf 是持久化游标：从最后一条 leaf 条目重建，而不是信任内存状态
+    const lastLeaf = [...parsed.entries].reverse().find((entry) => entry.type === "leaf");
+    repo.currentLeafTarget = lastLeaf?.type === "leaf" ? lastLeaf.targetId : null;
     return repo;
   }
 
@@ -91,18 +97,95 @@ export class JsonlSessionRepository {
     return this.entries.find((entry) => entry.id === id);
   }
 
-  /** 追加一条消息条目，parentId 自动链接当前尾部。 */
+  /** 当前分支末端 id：显式 leaf 优先，否则取文件尾部。 */
+  getCurrentLeaf(): string | null {
+    return this.currentLeafTarget ?? this.tailId;
+  }
+
+  /**
+   * 切换/创建分支：追加一条持久化 leaf 条目。
+   * targetId 必须是已存在的条目 id（null = 回到根）。
+   */
+  async setLeaf(targetId: string | null): Promise<LeafEntry> {
+    if (targetId !== null && !this.entries.some((entry) => entry.id === targetId)) {
+      throw new SessionError("invalid_session", `unknown leaf target: ${targetId}`);
+    }
+    const entry = await this.persistLeaf(targetId);
+    this.currentLeafTarget = targetId;
+    return entry;
+  }
+
+  /** 落一条 leaf 条目并推进文件尾部；leaf 是持久化游标，不能只改内存。 */
+  private async persistLeaf(targetId: string | null): Promise<LeafEntry> {
+    const entry: LeafEntry = {
+      type: "leaf",
+      id: this.idFactory(),
+      parentId: this.tailId,
+      timestamp: this.clock().toISOString(),
+      targetId,
+    };
+    await this.store.append(`${JSON.stringify(entry)}\n`);
+    this.entries.push(entry);
+    this.tailId = entry.id;
+    return structuredClone(entry);
+  }
+
+  /** 在指定条目处分叉：等价于 setLeaf 后由后续 appendMessage 挂接新消息。 */
+  async forkFrom(entryId: string): Promise<LeafEntry> {
+    return this.setLeaf(entryId);
+  }
+
+  /**
+   * 沿 parentId 从当前 leaf（或指定起点）回溯到根，返回从根到 leaf 的有序条目。
+   * leaf 条目本身是游标不是内容，返回值只包含消息条目。
+   */
+  entriesOnBranch(startId?: string): SessionTreeEntry[] {
+    const byId = new Map(this.entries.map((entry) => [entry.id, entry]));
+    let cursor: string | null = startId ?? this.getCurrentLeaf();
+    const chain: SessionTreeEntry[] = [];
+    const guard = new Set<string>();
+    while (cursor !== null) {
+      if (guard.has(cursor)) {
+        throw new SessionError("invalid_session", `parent cycle detected at ${cursor}`);
+      }
+      guard.add(cursor);
+      const entry = byId.get(cursor);
+      if (!entry) {
+        throw new SessionError("invalid_session", `dangling parent reference: ${cursor}`);
+      }
+      if (entry.type === "message") {
+        chain.push(entry);
+      }
+      cursor = entry.parentId;
+    }
+    return chain.reverse();
+  }
+
+  /** 只取当前分支上的消息，便于重建 LLM transcript。 */
+  messagesOnBranch(): AgentMessage[] {
+    return this.entriesOnBranch()
+      .filter((entry): entry is MessageEntry => entry.type === "message")
+      .map((entry) => entry.message);
+  }
+
+  /** 追加一条消息条目，parentId 链接当前分支末端（分叉后不再是文件尾部）。 */
   async appendMessage(message: AgentMessage): Promise<MessageEntry> {
     const entry: MessageEntry = {
       type: "message",
       id: this.idFactory(),
-      parentId: this.tailId,
+      parentId: this.getCurrentLeaf(),
       timestamp: this.clock().toISOString(),
       message,
     };
     await this.store.append(`${JSON.stringify(entry)}\n`);
     this.entries.push(entry);
     this.tailId = entry.id;
+    // 显式 leaf 模式下，分支末端随新消息前移并立刻持久化新 leaf 条目，
+    // 否则重开时只能看到旧 leaf（D56 回归测试捕获的缺陷）
+    if (this.currentLeafTarget !== null) {
+      await this.persistLeaf(entry.id);
+      this.currentLeafTarget = entry.id;
+    }
     return structuredClone(entry);
   }
 }

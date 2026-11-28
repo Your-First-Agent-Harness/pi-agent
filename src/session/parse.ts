@@ -9,6 +9,7 @@
  */
 
 import type {
+  MessageEntry,
   ParsedSession,
   SessionHeader,
   SessionTreeEntry,
@@ -79,20 +80,38 @@ function parseEntry(line: string, lineNumber: number): SessionTreeEntry {
       throw new SessionError("invalid_session", `entry is missing field ${field}`, lineNumber);
     }
   }
-  if (value.type !== "message" || value.message === undefined || value.message === null) {
-    throw new SessionError(
-      "invalid_session",
-      `unsupported entry type: ${String(value.type)}`,
-      lineNumber,
-    );
+
+  if (value.type === "message") {
+    if (value.message === undefined || value.message === null) {
+      throw new SessionError("invalid_session", "message entry is missing message", lineNumber);
+    }
+    return {
+      type: "message",
+      id: value.id as string,
+      parentId: value.parentId as string | null,
+      timestamp: value.timestamp as string,
+      message: value.message as unknown as MessageEntry["message"],
+    };
   }
-  return {
-    type: "message",
-    id: value.id as string,
-    parentId: value.parentId as string | null,
-    timestamp: value.timestamp as string,
-    message: value.message as SessionTreeEntry["message"],
-  };
+
+  if (value.type === "leaf") {
+    if (value.targetId !== null && typeof value.targetId !== "string") {
+      throw new SessionError("invalid_session", "leaf targetId must be string or null", lineNumber);
+    }
+    return {
+      type: "leaf",
+      id: value.id as string,
+      parentId: value.parentId as string | null,
+      timestamp: value.timestamp as string,
+      targetId: value.targetId,
+    };
+  }
+
+  throw new SessionError(
+    "invalid_session",
+    `unsupported entry type: ${String(value.type)}`,
+    lineNumber,
+  );
 }
 
 function parseJsonLine(line: string, lineNumber: number): unknown {
