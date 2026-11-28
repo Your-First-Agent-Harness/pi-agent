@@ -1,5 +1,6 @@
 /**
- * D36：bash 工具与有界命令执行。
+ * D36：bash 工具与有界命令执行；D50 进程组/真实 spill 加固；
+ * D65 截断策略收敛到 truncate.ts（UTF-8 字节口径 + 头中尾分层）。
  *
  * PI 源码对照：packages/agent/src/harness/tools/bash.ts、utils/shell-output.ts。
  * 四道闸：超时 kill 进程组、取消信号、输出上限 + spill 落文件、非零退出码结构化。
@@ -12,6 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { AgentTool } from "../agent/types.ts";
 import { err, fsError, ok, type Result } from "./result.ts";
+import { truncateMiddle, utf8ByteLength } from "./truncate.ts";
 
 export interface CommandResult {
   code: number;
@@ -52,9 +54,10 @@ export class NodeShellEnv implements ShellEnv {
         signal: options.signal,
         detached: true,
       });
+      // D65：运行期保留完整输出，结束时统一做 UTF-8 字节口径的分层截断；
+      // 完整内容进 spill 文件，上下文里只留头部 + 省略标记 + 尾部
       let stdout = "";
       let stderr = "";
-      let truncated = false;
       let timedOut = false;
       let settled = false;
 
@@ -79,28 +82,15 @@ export class NodeShellEnv implements ShellEnv {
         killProcessGroup();
       }, timeoutMs);
 
-      const appendBounded = (current: string, chunk: Buffer): { text: string; hitLimit: boolean } => {
-        const next = current + chunk.toString("utf8");
-        if (next.length <= maxOutputBytes) {
-          return { text: next, hitLimit: false };
-        }
-        return { text: next.slice(0, maxOutputBytes), hitLimit: true };
-      };
-
-      child.stdout?.on("data", (chunk: Buffer) => {
-        const update = appendBounded(stdout, chunk);
-        stdout = update.text;
-        if (update.hitLimit) {
-          truncated = true;
-        }
+      // setEncoding 走 StringDecoder：跨 chunk 的多字节字符先缓存残字节，
+      // 直接 chunk.toString() 会把半个汉字解码成 U+FFFD（D65 多字节测试捕获）
+      child.stdout?.setEncoding("utf8");
+      child.stderr?.setEncoding("utf8");
+      child.stdout?.on("data", (chunk: string) => {
+        stdout += chunk;
       });
-      // D50 修复：stderr 同样有界，否则一条狂喷错误的命令能绕过输出上限
-      child.stderr?.on("data", (chunk: Buffer) => {
-        const update = appendBounded(stderr, chunk);
-        stderr = update.text;
-        if (update.hitLimit) {
-          truncated = true;
-        }
+      child.stderr?.on("data", (chunk: string) => {
+        stderr += chunk;
       });
 
       child.on("error", (error) => {
@@ -118,18 +108,26 @@ export class NodeShellEnv implements ShellEnv {
         }
         settled = true;
         clearTimeout(timer);
+
+        const exceeded =
+          utf8ByteLength(stdout) > maxOutputBytes || utf8ByteLength(stderr) > maxOutputBytes;
         const result: CommandResult = {
           code: code ?? -1,
           stdout,
           stderr,
           timedOut,
-          truncated,
+          truncated: exceeded,
         };
-        if (!truncated) {
+        if (!exceeded) {
           resolve(ok(result));
           return;
         }
-        // D50 修复：spill 引用必须指向真实文件，写入截断后保留的内容
+
+        // 上下文只持有界展示文本；多字节字符由 truncateMiddle 保证不被切坏
+        result.stdout = truncateMiddle(stdout, { maxBytes: maxOutputBytes }).content;
+        result.stderr = truncateMiddle(stderr, { maxBytes: maxOutputBytes }).content;
+
+        // spill 引用必须指向真实文件，写入的是未截断的完整输出
         const spillPath = join(tmpdir(), `pi-agent-spill-${process.pid}-${Date.now()}.log`);
         const header = `# pi-agent spill: output truncated at ${maxOutputBytes} bytes per stream\n`;
         void writeFile(

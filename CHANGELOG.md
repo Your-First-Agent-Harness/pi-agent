@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- D65 分层截断与 shell output spill（`tools/truncate.ts` 纯模块）：UTF-8 字节口径的
+  sliceUtf8（字符边界回退，绝不切出替换符）、truncateMiddle 头/尾保留 + 显式省略标记、
+  行级 truncateHeadLines/truncateTailLines（只给完整行）、SpillWriter 接缝与
+  spillIfNeeded（超限才落盘、完整内容入文件、写入失败显式报错）；bash 工具接入新模块，
+  修复跨 chunk 多字节字符被 toString 切成 U+FFFD 的真实缺陷（setEncoding + StringDecoder），
+  spill 从「只存截断后内容」升级为完整输出；15 项测试，总测试数 310
 - D64 usage 与成本追踪（`context/usage.ts`）：Usage 累计器（输入/输出/缓存读/缓存写/
   reasoning 子集）、每百万 token 单价表与 calculateCost、未知模型降级为 0 成本并记入
   unknownModels 告警（token 账照记）；MessageEntry 增加可选 usage 字段，append/parse/
