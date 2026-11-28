@@ -6,10 +6,10 @@
 
 ## 当前状态
 
-- **路线进度**：D87 / 100，**G3 v0.3.0 已发布**（tag `v0.3.0`），W13 协议与 RPC 周，CBOR 编解码、长度帧、消息 schema、教学版 RPC server/client 已落地
+- **路线进度**：D88 / 100，**G4 v0.4.0 已发布**（tag `v0.4.0`），W13 协议与 RPC 周，CBOR 编解码、长度帧、消息 schema、教学版 RPC server/client 已落地
 - **工程基线**：TypeScript strict + ESLint + Vitest，`npm run check` 全绿，当前 539 项测试（64 个测试文件），运行时依赖 0
 - **已落地能力**：模型层（faux/OpenAI 兼容/SSE/partial JSON）、事件驱动 Agent Loop、工具 schema 校验、错误回喂、取消超时、并行/顺序执行；read/write/edit/bash 四工具（ExecutionEnv/ShellEnv 注入、路径保护、变更队列、spill、进程组回收）；有状态 Agent 门面（barrier 订阅、abort/waitForIdle）；Harness 四类状态、phase 状态机、save point、before/after 钩子、steering/follow-up、工具白名单；`npm run accept:g1` 与 `npm run accept:g2` 离线验收通过
-- **关卡路线**：G1 v0.1.0（D25 已发布）→ G2 v0.2.0（D53 已发布）→ G3 v0.3.0（D74 已发布）→ G4 v0.4.0（D88）→ G5 v1.0.0（D100）
+- **关卡路线**：G1 v0.1.0（D25 已发布）→ G2 v0.2.0（D53 已发布）→ G3 v0.3.0（D74 已发布）→ G4 v0.4.0（D88 已发布）→ G5 v1.0.0（D100）
 
 ## 项目能力概览（括号内为计划落地天数）
 
@@ -31,7 +31,7 @@
 - Agent 类与 AgentHarness：barrier 门面（D37）、四类状态与 turn 快照（D41）、
   phase 状态机（D42）、save point 与待落盘写（D43）、before/afterToolCall 钩子（D44）、
   steering/follow-up 队列（D46）、active tools 白名单（D48，已完成）
-- 关卡验收：`npm run accept:g1`、`npm run accept:g2`、`npm run accept:g3` 离线通过；安装与试装见 [`docs/install.md`](./docs/install.md)
+- 关卡验收：`npm run accept:g1`、`npm run accept:g2`、`npm run accept:g3`、`npm run accept:g4` 离线通过；协议线格式见 [`docs/protocol-wire-format.md`](./docs/protocol-wire-format.md)，安装与试装见 [`docs/install.md`](./docs/install.md)
 
 ### 状态与上下文
 
@@ -159,6 +159,7 @@
 cd pi-agent
 npm install --ignore-scripts
 npm run check         # lint + typecheck + 539 项测试
+npm run accept:g4     # G4 server/client 远程 prompt 验收
 ```
 
 - 想跟课程：打开 `docs/curriculum/逐日任务卡-D1-D100.md`，从 D1 按天推进。分支规则：一个分支只对应一天——每天从最新 `main` 切 `Dxxx`，check 绿后 `--no-ff` 合并回 `main` 并保留分支，关卡日再打 tag；当天讲解见 `docs/daily/Dxxx-*.md`。
