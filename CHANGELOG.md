@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- D91 slash commands 与三种运行模式：新增 `SlashCommandRegistry` 的注册、解析、未知命令诊断与注销；新增 interactive/print/json-event 共用的 `ModeRuntime`，json-event 输出稳定 JSONL 事件契约，运行时错误转为非零结果而不使进程崩溃。66 个测试文件、550 项测试全绿。
 - D90 CLI 参数与 settings 分层：新增 `src/cli/args.ts` 的稳定参数解析/帮助文本，新增 user/project 两层 `settings.json` 合并、环境变量与 CLI 覆盖，以及 `trusted-projects.json` 项目信任门禁；未信任项目默认禁止工具执行，`--approve` 只对当前调用生效。65 个测试文件、543 项测试全绿。
 - D89 公开课 #12 `docs/course/12-rpc-protocol.md`：从字节帧、CBOR 子集、严格 schema、握手状态机讲到 snapshot 权威状态、瞬时事件与 transport 无关设计；配套 D88 wire-format 文档与 G4 loopback 验收，形成一套可抓包、可测试、可复用的 RPC 教学闭环。
 - D88 G4 v0.4.0 发布：新增 `scripts/d087-g4-acceptance.ts` 与 `npm run accept:g4`，在零网络、零 token 环境中串起 D86 server + D87 client + session handle + snapshot/progress + 远程 prompt；新增 [`docs/protocol-wire-format.md`](./docs/protocol-wire-format.md)，记录 uint32-be 帧、CBOR envelope、握手、请求响应、权威 snapshot 与传输边界。`npm run check` 539 项测试和 G4 验收均通过。

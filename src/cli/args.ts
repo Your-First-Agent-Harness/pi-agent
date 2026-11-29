@@ -47,6 +47,8 @@ export function parseArgs(argv: readonly string[]): CliArgs {
       case "--approve": case "-a": result.approve = true; break;
       case "--no-tools": result.noTools = true; break;
       case "--verbose": result.verbose = true; break;
+      case "--print": result.mode = "print"; break;
+      case "--json": result.mode = "json-event"; break;
       case "--mode": {
         const value = valueAfter(argv, index, "--mode", result.diagnostics);
         if (value !== undefined) {
