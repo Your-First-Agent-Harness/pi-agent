@@ -2,8 +2,16 @@
 
 本文件记录教学项目自身的版本变化。每天的细节在对应 `Dxxx` 分支 README 与任务卡中。
 
+## [1.0.0] - 2027-02-12
+
+- D100 正式发布：100 天路线完成，G5 v1.0.0 最终验收通过；CLI 三模式、扩展系统、eval runner、协议/RPC 和发布审计均有离线证据。详见 [`docs/releases/v1.0.0.md`](./docs/releases/v1.0.0.md)。
+
 ## [Unreleased]
 
+- D98 release audit：新增 `npm run audit:release`，检查发布清单、公共模块与 package 文件白名单；`npm pack --dry-run` 通过。
+- D97 eval runner：新增 `.eval/runs.jsonl` 结果索引与失败阻断。
+- D96 公开课和 D95 扩展 demo 已完成。
+- D94 ADR-005 与 W14 周志已完成。
 - D93 扩展 API：新增 `ExtensionHost` 与白名单能力，支持 registerTool/registerCommand、生命周期事件、appendEntry、confirm/select/notify UI seam；新增 ADR-005《扩展能力白名单》，明确动态 import 不是安全沙箱。68 个测试文件、555 项测试全绿。
 - D92 扩展 loader 与生命周期：支持 manifest 发现/校验、坏扩展隔离、activate/deactivate、reload 和注册表清理。
 - D91 slash commands 与三种运行模式：新增 `SlashCommandRegistry` 的注册、解析、未知命令诊断与注销；新增 interactive/print/json-event 共用的 `ModeRuntime`，json-event 输出稳定 JSONL 事件契约，运行时错误转为非零结果而不使进程崩溃。66 个测试文件、550 项测试全绿。

@@ -6,10 +6,10 @@
 
 ## 当前状态
 
-- **路线进度**：D93 / 100，**G4 v0.4.0 已发布**（tag `v0.4.0`），W14 CLI 与扩展系统推进中，CLI/settings、slash commands、三种运行模式与扩展 API 已落地
-- **工程基线**：TypeScript strict + ESLint + Vitest，`npm run check` 全绿，当前 555 项测试（68 个测试文件），运行时依赖 0
+- **路线进度**：D100 / 100，**G5 v1.0.0 已发布**（tag `v1.0.0`），100 天路线完成：CLI 三模式、扩展系统、evals、发布审计与最终验收全部通过
+- **工程基线**：TypeScript strict + ESLint + Vitest，`npm run check` 全绿，当前 557 项测试（69 个测试文件），运行时依赖 0
 - **已落地能力**：模型层（faux/OpenAI 兼容/SSE/partial JSON）、事件驱动 Agent Loop、工具 schema 校验、错误回喂、取消超时、并行/顺序执行；read/write/edit/bash 四工具（ExecutionEnv/ShellEnv 注入、路径保护、变更队列、spill、进程组回收）；有状态 Agent 门面（barrier 订阅、abort/waitForIdle）；Harness 四类状态、phase 状态机、save point、before/after 钩子、steering/follow-up、工具白名单；`npm run accept:g1` 与 `npm run accept:g2` 离线验收通过
-- **关卡路线**：G1 v0.1.0（D25 已发布）→ G2 v0.2.0（D53 已发布）→ G3 v0.3.0（D74 已发布）→ G4 v0.4.0（D88 已发布）→ G5 v1.0.0（D100）
+- **关卡路线**：G1 v0.1.0（D25 已发布）→ G2 v0.2.0（D53 已发布）→ G3 v0.3.0（D74 已发布）→ G4 v0.4.0（D88 已发布）→ G5 v1.0.0（D100 已发布）
 
 ## 项目能力概览（括号内为计划落地天数）
 

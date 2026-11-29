@@ -1,0 +1,15 @@
+{
+  "manifestVersion": 1,
+  "package": "pi-agent",
+  "publicModules": [
+    "src/agent/index.ts",
+    "src/tools/index.ts",
+    "src/tui/index.ts",
+    "src/protocol/index.ts",
+    "src/cli/index.ts",
+    "src/extensions/index.ts",
+    "src/evals/index.ts"
+  ],
+  "extensionApi": ["registerTool", "registerCommand", "on", "appendEntry", "ui"],
+  "compatibilityPolicy": "additive-with-deprecation-before-removal"
+}
